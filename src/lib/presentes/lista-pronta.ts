@@ -9,9 +9,9 @@ export interface PresentePronto {
 }
 
 export const LISTA_PRONTA_DE_PRESENTES: readonly PresentePronto[] = [
-  { title: "Cota da lua de mel", description: "Ajude vocês a começarem a viagem dos sonhos.", amountCents: 20000, imagem: null },
-  { title: "Jantar romântico na lua de mel", description: "Um jantar a dois, só para os dois.", amountCents: 35000, imagem: null },
-  { title: "Passeio de barco na lua de mel", description: "Um passeio para lembrar para sempre.", amountCents: 25000, imagem: null },
+  { title: "Cota da lua de mel", description: "Ajude vocês a começarem a viagem dos sonhos.", amountCents: 20000, imagem: "/presentes/cota-lua-de-mel.webp" },
+  { title: "Jantar romântico na lua de mel", description: "Um jantar a dois, só para os dois.", amountCents: 35000, imagem: "/presentes/jantar-romantico.webp" },
+  { title: "Passeio de barco na lua de mel", description: "Um passeio para lembrar para sempre.", amountCents: 25000, imagem: "/presentes/passeio-de-barco.webp" },
   { title: "Café da manhã na cama", description: "Para começar o primeiro dia de casados com calma.", amountCents: 10000, imagem: "/presentes/cafe-da-manha-na-cama.webp" },
   { title: "Noite no hotel da lua de mel", description: "Uma noite de hospedagem na viagem.", amountCents: 50000, imagem: "/presentes/noite-no-hotel.webp" },
   { title: "Jogo de panelas", description: "Para as primeiras receitas da casa nova.", amountCents: 30000, imagem: "/presentes/jogo-de-panelas.webp" },

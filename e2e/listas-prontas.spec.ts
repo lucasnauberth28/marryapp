@@ -15,7 +15,7 @@ test("o casal começa pelo checklist pronto e pela lista pronta de presentes", a
   await page.getByRole("button", { name: "Usar a lista pronta" }).click();
   await expect(page.getByText("Presentes no site · 12")).toBeVisible();
   await expect(page.getByText("Cota da lua de mel")).toBeVisible();
-  // A lista já vem com foto (as que existem); o resto cai no quadrado "Sem foto"
+  // A lista já vem com foto , uma por presente
   await expect(page.locator('img[src="/presentes/jogo-de-panelas.webp"]')).toBeVisible();
   // Sem repetir: a vitrine já não oferece a lista
   await expect(page.getByRole("button", { name: "Usar a lista pronta" })).toHaveCount(0);
