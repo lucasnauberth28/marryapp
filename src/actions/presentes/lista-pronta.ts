@@ -12,7 +12,7 @@ export async function criarListaProntaDePresentes(): Promise<{ success: true; cr
     const existentes = await prisma.gift.findMany({ where: { weddingId }, select: { title: true } });
     const novos = presentesParaCriar(existentes.map((g) => g.title));
     if (novos.length === 0) return { success: true, criados: 0 };
-    await prisma.gift.createMany({ data: novos.map((p) => ({ weddingId, title: p.title, description: p.description, amount: p.amountCents })) });
+    await prisma.gift.createMany({ data: novos.map((p) => ({ weddingId, title: p.title, description: p.description, amount: p.amountCents, imageUrl: p.imagem })) });
     revalidatePath("/casamento", "layout");
     revalidatePath("/presentes-admin");
     revalidatePath("/dashboard");
