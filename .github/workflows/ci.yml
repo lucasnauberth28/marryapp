@@ -64,7 +64,8 @@ jobs:
   e2e:
     # Fluxos de dinheiro e isolamento no navegador (Playwright) contra o build de produção.
     needs: verificar
-    runs-on: ubuntu-latest
+    # Fixo no 24.04: o Playwright ainda não tem Chromium para o ubuntu-latest atual (26.04)
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
 
     services:
