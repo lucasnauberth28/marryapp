@@ -1,7 +1,10 @@
 "use client";
 // Os presentes em dinheiro: resumo do que entrou, pagamentos recebidos e a vitrine do site.
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { criarListaProntaDePresentes } from "@/actions/presentes/lista-pronta";
 import { Plus } from "lucide-react";
 import { CabecalhoDaPagina } from "@/components/admin/page-header";
 import { estiloDoBotao } from "@/components/landing/styles";
@@ -29,6 +32,14 @@ export function PresentesCliente({ initialGifts, payments, summary, siteGiftsHre
   const [modalAberto, setModalAberto] = useState(false);
   const exclusao = useExclusaoDePresente((id) => setGifts((prev) => prev.filter((g) => g.id !== id)));
   const cadastrar = () => setModalAberto(true);
+  const router = useRouter();
+  const [criandoLista, iniciarLista] = useTransition();
+  const usarListaPronta = () =>
+    iniciarLista(async () => {
+      const r = await criarListaProntaDePresentes().catch(() => null);
+      if (!r || !r.success) return void toast.error(r && !r.success ? r.error : "Não deu para criar a lista. Tente de novo.");
+      router.refresh();
+    });
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,7 +60,7 @@ export function PresentesCliente({ initialGifts, payments, summary, siteGiftsHre
       />
       <ResumoDosPresentesNaTela summary={summary} pagos={gifts.filter((g) => g.isPurchased).length} cadastrados={gifts.length} />
       <Recebidos payments={payments} temPresentes={gifts.length > 0} siteGiftsHref={siteGiftsHref} aoCadastrar={cadastrar} />
-      <Vitrine gifts={gifts} deletingId={exclusao.deletingId} isPending={exclusao.isPending} aoCadastrar={cadastrar} aoExcluir={exclusao.pedir} />
+      <Vitrine gifts={gifts} deletingId={exclusao.deletingId} isPending={exclusao.isPending} aoCadastrar={cadastrar} aoExcluir={exclusao.pedir} aoUsarListaPronta={usarListaPronta} criandoLista={criandoLista} />
       <ModalDoPresente isOpen={modalAberto} onClose={() => setModalAberto(false)} />
       <ModalDeConfirmacao isOpen={exclusao.aberto} onClose={exclusao.fechar} onConfirm={exclusao.confirmar} title="Excluir presente" description="Excluir este presente da lista do site? Não dá para desfazer." />
     </div>

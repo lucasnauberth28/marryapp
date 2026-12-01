@@ -7,16 +7,21 @@ import { ImagemDaPessoa } from "@/components/ui/user-image";
 import { formatarReaisEnxuto } from "@/lib/formatacao/dinheiro";
 import type { PresenteLocal } from "@/types/local";
 
-function VitrineVazia({ aoCadastrar }: { aoCadastrar: () => void }) {
+function VitrineVazia({ aoCadastrar, aoUsarListaPronta, ocupado }: { aoCadastrar: () => void; aoUsarListaPronta: () => void; ocupado: boolean }) {
   return (
     <div className={`${estiloDoCartao} flex flex-col items-center justify-center px-4 pb-16 pt-8 text-center`}>
       {/* Vitrine vazia: a Liz tranquila (decorativa); a área de valores recebidos fica sem ela */}
       <IlustracaoDaLiz pose="tranquila" height={104} decorative className="mb-3 h-[104px] w-auto" />
       <p className="font-semibold text-tinta">Vocês ainda não cadastraram presentes</p>
-      <p className="mt-1 max-w-xs text-sm text-tinta-suave">Cadastrem o primeiro com nome e valor em reais. Pode ser um item da casa ou uma cota da lua de mel.</p>
-      <button type="button" onClick={aoCadastrar} className={`${estiloDoBotao.primary} mt-5`}>
-        Cadastrar o primeiro presente
-      </button>
+      <p className="mt-1 max-w-xs text-sm text-tinta-suave">Comecem pela lista pronta, com 12 ideias de cotas da lua de mel e da casa. Dá para mudar valores e excluir o que não quiserem.</p>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        <button type="button" onClick={aoUsarListaPronta} disabled={ocupado} className={estiloDoBotao.primary}>
+          {ocupado ? "Criando..." : "Usar a lista pronta"}
+        </button>
+        <button type="button" onClick={aoCadastrar} className={estiloDoBotao.secondary}>
+          Cadastrar um presente
+        </button>
+      </div>
     </div>
   );
 }
@@ -69,16 +74,18 @@ interface PropriedadesDaVitrine {
   isPending: boolean;
   aoCadastrar: () => void;
   aoExcluir: (id: string) => void;
+  aoUsarListaPronta: () => void;
+  criandoLista: boolean;
 }
 
-export function Vitrine({ gifts, deletingId, isPending, aoCadastrar, aoExcluir }: PropriedadesDaVitrine) {
+export function Vitrine({ gifts, deletingId, isPending, aoCadastrar, aoExcluir, aoUsarListaPronta, criandoLista }: PropriedadesDaVitrine) {
   return (
     <section aria-labelledby="vitrine-titulo" className="flex flex-col gap-3">
       <h2 id="vitrine-titulo" className={estiloDoTituloDoCartao}>
         Presentes no site · {gifts.length}
       </h2>
       {gifts.length === 0 ? (
-        <VitrineVazia aoCadastrar={aoCadastrar} />
+        <VitrineVazia aoCadastrar={aoCadastrar} aoUsarListaPronta={aoUsarListaPronta} ocupado={criandoLista} />
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] sm:gap-4">
           {gifts.map((gift) => (

@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { criarChecklistPronto } from "@/actions/tarefas/checklist-pronto";
 import { Plus } from "lucide-react";
 import type { ItemDoQuadro } from "@/types/kanban";
 import { CabecalhoDaPagina } from "@/components/admin/page-header";
@@ -44,9 +47,22 @@ function BotaoFlutuanteDeNovaTarefa({ aoClicar }: { aoClicar: () => void }) {
   );
 }
 
+function useChecklistPronto() {
+  const router = useRouter();
+  const [criando, iniciar] = useTransition();
+  const usarChecklist = () =>
+    iniciar(async () => {
+      const r = await criarChecklistPronto().catch(() => null);
+      if (!r || !r.success) return void toast.error(r && !r.success ? r.error : "Não deu para criar o checklist. Tente de novo.");
+      router.refresh();
+    });
+  return { criando, usarChecklist };
+}
+
 export function QuadroDeTarefas({ initialTasks, todayKey, daysLeft, initialFilter, suggestion }: PropriedadesDoQuadroDeTarefas) {
   const t = useTarefas(initialTasks);
   const [filter, setFilter] = useState<FiltroDeTarefas>(initialFilter);
+  const { criando, usarChecklist } = useChecklistPronto();
 
   const done = t.tasks.filter(tarefaEstaConcluida).length;
   const total = t.tasks.length;
@@ -78,7 +94,7 @@ export function QuadroDeTarefas({ initialTasks, todayKey, daysLeft, initialFilte
       )}
 
       {total === 0 ? (
-        <SemTarefas aoCriar={() => t.abrirModal(null)} />
+        <SemTarefas aoCriar={() => t.abrirModal(null)} aoUsarChecklist={usarChecklist} ocupado={criando} />
       ) : (
         <>
           <FiltrosDeTarefas filter={filter} aoMudar={setFilter} abertas={total - done} atrasadas={overdue.length} concluidas={done} />

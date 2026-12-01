@@ -33,17 +33,22 @@ export function FiltrosDeTarefas({ filter, aoMudar, abertas, atrasadas, concluid
   );
 }
 
-export function SemTarefas({ aoCriar }: { aoCriar: () => void }) {
+export function SemTarefas({ aoCriar, aoUsarChecklist, ocupado }: { aoCriar: () => void; aoUsarChecklist: () => void; ocupado: boolean }) {
   return (
     <div className={`${estiloDoCartao} flex flex-col items-center gap-3 px-6 py-14 text-center`}>
       <span className="grid size-12 place-items-center rounded-full bg-ameixa-suave text-ameixa">
         <ListChecks className="size-6" aria-hidden="true" />
       </span>
       <h2 className="font-display text-[26px] font-medium leading-8 text-tinta">Nenhuma tarefa ainda</h2>
-      <p className="max-w-md text-tinta-suave">Anotem o que não pode ser esquecido, como escolher o local, fechar o buffet e montar a lista de convidados. Cada tarefa pode ter prazo e um responsável.</p>
-      <button type="button" onClick={aoCriar} className={`${estiloDoBotao.primary} mt-2`}>
-        Criar a primeira tarefa
-      </button>
+      <p className="max-w-md text-tinta-suave">Comecem pelo checklist pronto: 22 tarefas de casamento, com prazo calculado pela data de vocês. Dá para editar, concluir e apagar o que não fizer sentido.</p>
+      <div className="mt-2 flex flex-wrap justify-center gap-2">
+        <button type="button" onClick={aoUsarChecklist} disabled={ocupado} className={estiloDoBotao.primary}>
+          {ocupado ? "Criando..." : "Usar o checklist pronto"}
+        </button>
+        <button type="button" onClick={aoCriar} className={estiloDoBotao.secondary}>
+          Criar a minha primeira tarefa
+        </button>
+      </div>
     </div>
   );
 }

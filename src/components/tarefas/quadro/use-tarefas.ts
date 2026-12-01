@@ -3,6 +3,7 @@
 // O estado das tarefas na tela: atualiza na hora e desfaz se o servidor recusar.
 import { useState } from "react";
 import { toast } from "sonner";
+import { useEstadoSincronizado } from "@/hooks/use-synced-state";
 import { SituacaoDaTarefa, type ItemDoQuadro } from "@/types/kanban";
 import { criarTarefa, excluirTarefa, atualizarTarefa, atualizarSituacaoDaTarefa } from "@/actions/tasks";
 import type { DadosDoFormularioDaTarefa } from "../formulario/tipos";
@@ -42,7 +43,8 @@ async function salvarNova(data: DadosDoFormularioDaTarefa, setTasks: Definir) {
 }
 
 export function useTarefas(initialTasks: ItemDoQuadro[]) {
-  const [tasks, setTasks] = useState<ItemDoQuadro[]>(initialTasks);
+  // Segue o servidor quando a página é recarregada (ex.: depois do checklist pronto)
+  const [tasks, setTasks] = useEstadoSincronizado<ItemDoQuadro[]>(initialTasks);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<ItemDoQuadro | null>(null);
 

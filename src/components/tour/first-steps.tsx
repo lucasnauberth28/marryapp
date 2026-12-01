@@ -42,11 +42,11 @@ function useDispensar() {
  * "Primeiros passos" do Resumo. Os itens vêm de dados reais do casamento (calculados no servidor);
  * a lista some sozinha quando tudo está feito, ou quando esta pessoa a dispensa.
  */
-export function PrimeirosPassos({ items, doneCount }: { items: ItemDosPrimeirosPassos[]; doneCount: number }) {
+export function PrimeirosPassos({ items, doneCount, className = "" }: { items: ItemDosPrimeirosPassos[]; doneCount: number; className?: string }) {
   const { pending, error, dismiss } = useDispensar();
 
   return (
-    <section aria-labelledby="primeiros-passos" data-testid="primeiros-passos" className="flex flex-col gap-3 rounded-2xl border border-linha bg-papel p-4 shadow-[var(--shadow-aceito-1)] md:p-6">
+    <section aria-labelledby="primeiros-passos" data-testid="primeiros-passos" className={`flex flex-col gap-3 rounded-2xl border border-linha bg-papel p-4 shadow-[var(--shadow-aceito-1)] md:p-6 ${className}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <h2 id="primeiros-passos" className="text-lg font-semibold leading-7 text-tinta md:text-xl">

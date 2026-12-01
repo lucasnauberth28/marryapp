@@ -3,6 +3,8 @@ import { RsvpStatus } from "@prisma/client";
 import { rotuloCurtoDoDia } from "@/lib/resumo/datas";
 import { ultimasLinhasDePresentes } from "@/lib/resumo/presentes";
 import type { ItemDaFila } from "@/lib/resumo/fila";
+import { PrimeirosPassos } from "@/components/tour/first-steps";
+import type { VisaoDosPrimeirosPassos } from "@/lib/tour/first-steps";
 import { Atalhos, type Atalho } from "../blocos/atalhos";
 import { BlocoDeConfirmacoes } from "../blocos/confirmacoes";
 import { BlocoDeConvites } from "../blocos/convite/bloco-de-convites";
@@ -23,6 +25,8 @@ interface PropriedadesDaGrade {
   fila: ItemDaFila[];
   identity: IdentidadeDoCasamento;
   can: Permissao;
+  /** A lista de primeiros passos, enquanto houver o que fazer: ocupa o lugar do "O que fazer agora", para o Resumo ter uma voz só. */
+  primeirosPassos: VisaoDosPrimeirosPassos | null;
 }
 
 function atalhosDoResumo(can: Permissao): Atalho[] {
@@ -34,7 +38,7 @@ function atalhosDoResumo(can: Permissao): Atalho[] {
   ].filter((s): s is Atalho => Boolean(s));
 }
 
-function BlocoDoConvite({ dados, contas, convite, identity, can }: Omit<PropriedadesDaGrade, "fila">) {
+function BlocoDoConvite({ dados, contas, convite, identity, can }: Omit<PropriedadesDaGrade, "fila" | "primeirosPassos">) {
   return (
     <BlocoDeConvites
       displayUrl={convite.siteUrl.replace(/^https?:\/\//, "")}
@@ -73,7 +77,7 @@ function LinhasDeResposta({ dados, can, contas }: Pick<PropriedadesDaGrade, "dad
 
 /** A grade do Resumo: convite, fila, confirmações, respostas, dinheiro e orçamento, na ordem que muda com o primeiro acesso. */
 export function GradeDoResumo(p: PropriedadesDaGrade) {
-  const { dados, contas, convite, fila, can } = p;
+  const { dados, contas, convite, fila, can, primeirosPassos } = p;
   const semConvites = contas.counts.invites.total === 0;
   const orcamento = <BlocoDoOrcamento budget={contas.budget} canOpen={can("/financas")} className="min-[1200px]:col-span-5" />;
   return (
@@ -81,13 +85,15 @@ export function GradeDoResumo(p: PropriedadesDaGrade) {
       <BlocoDoConvite {...p} />
       {contas.firstAccess ? (
         <FilaDoPrimeiroAcesso canAddGuests={can("/convidados")} className="min-[1200px]:col-span-5" />
+      ) : primeirosPassos ? (
+        <PrimeirosPassos items={primeirosPassos.items} doneCount={primeirosPassos.doneCount} className="min-[1200px]:col-span-5" />
       ) : (
         <BlocoDaFila items={fila} deadline={convite.reminding && convite.deadlineChip ? { chip: convite.deadlineChip, remindHref: "#convite" } : null} className="min-[1200px]:col-span-5" />
       )}
       {semConvites ? (
         <ConfirmacoesVazias className="min-[1200px]:col-span-7" />
       ) : (
-        <BlocoDeConfirmacoes counts={contas.counts} deadlineHint={dicaDoPrazo(contas)} deadlineChip={convite.reminding ? convite.deadlineChip : null} canOpenList={can("/convidados")} className="min-[1200px]:col-span-7" />
+        <BlocoDeConfirmacoes counts={contas.counts} deadlineHint={dicaDoPrazo(contas)} deadlineChip={convite.reminding ? convite.deadlineChip : null} canOpenList={can("/convidados")} className="max-[1199px]:order-first min-[1200px]:col-span-7" />
       )}
       <LinhasDeResposta dados={dados} can={can} contas={contas} />
       {semConvites && orcamento}

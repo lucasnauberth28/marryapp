@@ -13,7 +13,6 @@ import { calcularContas } from "./resumo/contas";
 import { montarConviteDoResumo } from "./resumo/convite";
 import { montarFilaDoResumo } from "./resumo/fila";
 import { GradeDoResumo } from "./resumo/grade";
-import { PrimeirosPassos } from "@/components/tour/first-steps";
 import { visaoDosPrimeirosPassos } from "@/lib/tour/first-steps";
 
 export const dynamic = "force-dynamic";
@@ -48,8 +47,7 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-5 md:gap-6">
       <CabecalhoDoResumo now={now} identity={identity} wedding={wedding} contas={contas} siteUrl={convite.siteUrl} />
       {dados.emailNaoConfirmado && !ctx.impersonation && !ctx.viaAdmin && <AvisoDeEmailNaoConfirmado />}
-      {primeirosPassos && <PrimeirosPassos items={primeirosPassos.items} doneCount={primeirosPassos.doneCount} />}
-      <GradeDoResumo dados={dados} contas={contas} convite={convite} fila={fila} identity={identity} can={can} />
+      <GradeDoResumo dados={dados} contas={contas} convite={convite} fila={fila} identity={identity} can={can} primeirosPassos={primeirosPassos} />
       {dados.canQr && naSemanaDoCasamento && can("/credenciamento") && <AtalhoDoCredenciamento />}
     </div>
   );
