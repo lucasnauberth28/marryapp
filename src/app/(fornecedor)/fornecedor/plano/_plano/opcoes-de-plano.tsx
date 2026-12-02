@@ -1,3 +1,4 @@
+import { PrecoDeTabelaRiscado } from "@/components/planos/preco-de-fundador";
 import { Check } from "lucide-react";
 import { formatarPrecoDoPlano, type OpcaoDePlano } from "@/app/login/auth-config";
 import { cn } from "@/lib/utils";
@@ -32,8 +33,9 @@ function OpcaoDePlanoPago({ opcao: o, ativa, doFornecedor, aoEscolher }: Proprie
           <span className="block text-[15px] text-tinta-suave">{o.summary}</span>
         </span>
         <span className="shrink-0 text-right">
-          <span className="block font-num text-[28px] leading-8">{formatarPrecoDoPlano(o.price)}</span>
-          <span className="block text-sm text-tinta-suave">{o.period}</span>
+          {o.precoDeFundador !== undefined ? <PrecoDeTabelaRiscado centavos={o.price} className="block" /> : null}
+          <span className="block font-num text-[28px] leading-8">{formatarPrecoDoPlano(o.precoDeFundador ?? o.price)}</span>
+          <span className="block text-sm text-tinta-suave">{o.precoDeFundador !== undefined ? `${o.period} · fundador` : o.period}</span>
         </span>
       </span>
       <span className="flex flex-col gap-2 border-t border-linha pt-4">

@@ -21,8 +21,8 @@ test.afterAll(() => noBanco((db) => db.query("DELETE FROM platform_settings WHER
 
 async function abrirALiz(page: Page) {
   await page.goto("/cadastro?tipo=casal");
-  await page.getByRole("radio", { name: /Básico/ }).click();
-  await page.getByRole("button", { name: /Continuar com o Básico/ }).click();
+  await page.getByRole("radio", { name: /Teste grátis/ }).click();
+  await page.getByRole("button", { name: /Continuar com o Teste grátis/ }).click();
   await page.getByLabel("Seu nome", { exact: true }).fill("Ana Teste Silva");
   await page.getByLabel("E-mail").fill(emailUnico("liz-ia"));
   await page.getByLabel("WhatsApp").fill("(11) 98765-4321");

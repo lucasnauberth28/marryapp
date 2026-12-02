@@ -1,4 +1,5 @@
-import { Clock } from "lucide-react";
+import { Clock, Hourglass } from "lucide-react";
+import { textoDosDiasDoTeste, type SituacaoDoTeste } from "@/lib/pagamento/teste-gratis";
 import { Aparicao } from "@/components/motion/reveal";
 import { formatarDataBrasiliaCurtaComAno } from "@/lib/formatacao/data";
 import { formatarReais } from "@/lib/formatacao/dinheiro";
@@ -17,7 +18,7 @@ function PlanoAtual({ nome, pago }: PropriedadesDoPlanoAtual) {
       </h2>
       <p className="font-display text-4xl leading-10 text-tinta">{nome}</p>
       <p className="text-[15px] text-tinta">
-        {pago ? `Pagamento único de ${formatarReais(pago.amount)}${pago.paidAt ? ` · pago em ${formatarDataBrasiliaCurtaComAno(pago.paidAt)}` : ""}` : "Gratuito · taxa de 3,99% por presente recebido"}
+        {pago ? `Pagamento único de ${formatarReais(pago.amount)}${pago.paidAt ? ` · pago em ${formatarDataBrasiliaCurtaComAno(pago.paidAt)}` : ""}` : "Sem plano pago · taxa de 3,99% por presente recebido"}
       </p>
     </section>
   );
@@ -60,6 +61,28 @@ export function AvisoDePixEmConferencia({ amount, nomeDoPlano, createdAt }: { am
       <Clock className="mt-0.5 h-5 w-5 shrink-0 text-aviso" aria-hidden="true" />
       <p>
         Há um Pix de {formatarReais(amount)} do plano {nomeDoPlano} gerado em {formatarDataBrasiliaCurtaComAno(createdAt)}. Se vocês já pagaram, nossa equipe confere no extrato e libera o plano em até 1 dia útil.
+      </p>
+    </Aparicao>
+  );
+}
+
+/** Quanto falta do teste grátis, ou o aviso de que acabou (o painel só abre Plano e Conta até escolher um plano). */
+export function FaixaDoTeste({ situacao }: { situacao: SituacaoDoTeste }) {
+  if (situacao.estado === "pago") return null;
+  const encerrado = situacao.estado === "encerrado";
+  return (
+    <Aparicao className={`flex items-start gap-3 rounded-2xl border p-4 text-[15px] text-tinta ${encerrado ? "border-perigo/30 bg-perigo-suave" : "border-aviso/30 bg-aviso-suave"}`}>
+      <Hourglass className={`mt-0.5 h-5 w-5 shrink-0 ${encerrado ? "text-perigo" : "text-aviso"}`} aria-hidden="true" />
+      <p role="status">
+        {encerrado ? (
+          <>
+            <strong className="font-semibold">O teste grátis acabou.</strong> Escolham um plano para voltar a usar o painel. O site, os convites e os presentes de vocês continuam no ar, e tudo o que já foi cadastrado está guardado.
+          </>
+        ) : (
+          <>
+            <strong className="font-semibold">Teste grátis: {textoDosDiasDoTeste(situacao.diasRestantes)}.</strong> Vocês usam o Aceito sem pagar e sem cartão. Escolham um plano antes do fim para não interromper.
+          </>
+        )}
       </p>
     </Aparicao>
   );

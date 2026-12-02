@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { NOME_DO_COOKIE_DE_SESSAO } from "@/lib/auth";
 import { caminhoSeguroDeRetorno } from "@/lib/painel/login-redirect";
 import { obterSessao } from "@/lib/security/auth-guard";
-import { obterCatalogo } from "@/lib/pagamento/catalog-server";
+import { obterCatalogoComFundadores } from "@/lib/pagamento/catalog-server";
 import { mensagemDoErroDoGoogle } from "@/lib/google/mensagens";
 import { configuracaoAtualDoGoogle } from "@/lib/google/servidor";
 import { ExperienciaDeAcesso } from "./auth-experience";
@@ -36,7 +36,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Parame
       initialMode="entrar"
       nextPath={nextPath}
       sessionExpired={expired}
-      catalog={await obterCatalogo()}
+      catalog={await obterCatalogoComFundadores()}
       googleAtivo={configuracaoAtualDoGoogle() !== null}
       erroDoGoogle={mensagemDoErroDoGoogle(primeiroValor(params.erro))}
     />

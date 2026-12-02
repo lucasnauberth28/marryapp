@@ -23,6 +23,7 @@ const SELECAO_DO_PAINEL_DO_FORNECEDOR = {
   website: true,
   planTier: true,
   planExpiresAt: true,
+  trialEndsAt: true,
   isVerified: true,
   curationStatus: true,
   curationNotes: true,

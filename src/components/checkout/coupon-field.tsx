@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import { TicketPercent } from "lucide-react";
 import { previaDoPrecoDaAssinatura } from "@/actions/assinatura/pagamento";
 import { estiloDoBotao } from "@/components/landing/styles";
@@ -9,6 +9,8 @@ import { Entrada } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ResumoDoCupom } from "./cupom/resumo-do-cupom";
 import type { CupomAplicado } from "./cupom/tipos";
+import { ResumoDoPrecoDeFundador } from "./cupom/resumo-do-cupom";
+import { CODIGO_DE_FUNDADOR } from "@/lib/pagamento/fundadores";
 import { interpretarPrevia, useReconferirCupomAoTrocarDePlano } from "./cupom/use-conferir-cupom";
 
 export type { CupomAplicado } from "./cupom/tipos";
@@ -81,6 +83,32 @@ function FormularioDeCupom({ code, setCode, error, setError, isPending, aoAplica
   );
 }
 
+function AntesDoCupom({ fundador, creditLabel, aoAbrir }: { fundador: CupomAplicado | null; creditLabel: string; aoAbrir: () => void }) {
+  return (
+    <>
+      {fundador ? <ResumoDoPrecoDeFundador applied={fundador} creditLabel={creditLabel} /> : null}
+      <BotaoTenhoCupom aoAbrir={aoAbrir} />
+    </>
+  );
+}
+
+/** O preço de fundador que o servidor aplica sozinho neste plano (sem cupom digitado), ou null se não vale. */
+function usePrecoDeFundador(planId: string, modules: string[] | undefined) {
+  const [estado, setEstado] = useState<CupomAplicado | null>(null);
+  useEffect(() => {
+    let cancelado = false;
+    previaDoPrecoDaAssinatura({ planId, modules }).then((res) => {
+      if (cancelado) return;
+      const vale = res.success && res.couponCode === CODIGO_DE_FUNDADOR && res.discount > 0;
+      setEstado(vale ? { code: CODIGO_DE_FUNDADOR, planId, price: res.price, credit: res.credit, discount: res.discount, total: res.total } : null);
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [planId, modules]);
+  return estado;
+}
+
 /**
  * Campo de cupom do checkout: "Aplicar" confere o código no servidor e mostra o novo total.
  * O servidor confere de novo ao gerar o Pix; aqui é só a prévia.
@@ -103,8 +131,9 @@ export function CampoDeCupom({ planId, modules, applied, onChange, creditLabel =
     });
 
   useReconferirCupomAoTrocarDePlano(planId, modules, applied, onChange, setError);
+  const fundador = usePrecoDeFundador(planId, modules);
 
-  if (!open) return <BotaoTenhoCupom aoAbrir={() => setOpen(true)} />;
+  if (!open) return <AntesDoCupom fundador={fundador} creditLabel={creditLabel} aoAbrir={() => setOpen(true)} />;
 
   if (applied && applied.planId === planId) {
     return (

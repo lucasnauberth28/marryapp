@@ -242,7 +242,7 @@
 .lp-colagem .lp-c3{left:30%;bottom:6%;width:36%;height:34%}
 
 /* 8. Planos */
-.lp-planos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.4vw,32px)}
+.lp-planos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:880px;margin-inline:auto;gap:clamp(20px,2.4vw,32px)}
 .lp-plano{border-radius:var(--r-3);padding:32px;display:flex;flex-direction:column;gap:16px;background:var(--nevoa)}
 .lp-plano.lp-rec{background:var(--branco);box-shadow:var(--sombra-2)}
 .lp-plano-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:28px}
@@ -480,6 +480,7 @@
   .js .lp [data-reveal="left"],.js .lp [data-reveal="right"]{transform:translate3d(0,28px,0)}
 }
 
+.lp-de{font-size:15px;color:var(--grafite);margin:0 0 -4px}
 /* ---- Mapa do salão ---- */
 .lp-3d{display:grid;gap:clamp(20px,2.4vw,32px)}
 .lp-3d-palco{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:clamp(16px,3vw,40px);align-items:center;border-radius:var(--r-3);overflow:hidden;padding:clamp(16px,3vw,40px);background:var(--branco);box-shadow:var(--sombra-2)}

@@ -20,7 +20,7 @@ const perguntasDeComeco = (catalog: Catalogo): Pergunta[] => {
     },
     {
       q: "Preciso pagar para começar?",
-      a: `Não. Vocês podem começar grátis, sem mensalidade e sem cartão de crédito. Na hora de escolher o plano, as condições de cada um aparecem lado a lado, inclusive a tarifa sobre presentes do plano gratuito. O ${classic} (${formatarReaisEnxuto(catalog.plans.classic.price)}) e o ${vip} (${formatarReaisEnxuto(catalog.plans.vip.price)}) têm pagamento único e outras condições.`,
+      a: `Não para começar: são 14 dias de teste grátis, sem cartão de crédito. Depois do teste, é preciso escolher um plano para continuar editando; o site, os convites e os presentes continuam no ar e nada se perde. O ${classic} (${formatarReaisEnxuto(catalog.plans.classic.price)}) e o ${vip} (${formatarReaisEnxuto(catalog.plans.vip.price)}) têm pagamento único, e quem entra como fundador paga menos, até acabarem as vagas ou o prazo.`,
     },
     {
       q: "Os convidados precisam criar conta?",

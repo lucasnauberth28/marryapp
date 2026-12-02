@@ -23,7 +23,7 @@ export const ARTIGOS_DA_CONTA_E_EXTRAS: readonly ArtigoDeAjuda[] = [
     id: "planos",
     title: "Quais são os planos e o que muda em cada um?",
     keywords: ["plano", "basico", "classic", "vip", "preco", "taxa", "pagamento unico", "mensalidade", "assinar", "upgrade", "melhorar plano"],
-    answer: `O plano Básico não tem mensalidade e cobra ${ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido. Classic e VIP têm pagamento único, e cada um libera recursos a mais, como o WhatsApp pelo painel, o registro de entrada com código QR e o endereço personalizado.`,
+    answer: `Todo plano é pago, com 14 dias de teste grátis (nesse período e sem plano ativo, a taxa é de ${ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido). Classic e VIP têm pagamento único, e cada um libera recursos a mais, como o convite digital, o registro de entrada com código QR e o endereço personalizado.`,
     steps: [
       "Abram Plano e pagamentos.",
       "Comparem os recursos e as taxas de cada plano.",

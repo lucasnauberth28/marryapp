@@ -13,7 +13,7 @@ const COLUNAS: { titulo: string; rotulo: string; links: LinkDoRodape[] }[] = [
       { label: "Como funciona", href: "/#como", ancora: true },
       { label: "Planos", href: "/planos" },
       { label: "Perguntas", href: "/#duvidas", ancora: true },
-      { label: "Criar conta grátis", href: "/cadastro?plano=basic" },
+      { label: "Começar teste grátis", href: "/cadastro?plano=basic" },
     ],
   },
   {

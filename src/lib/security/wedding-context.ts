@@ -1,7 +1,6 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { after } from "next/server";
 import prisma from "@/lib/prisma";
 import {
   ErroDeAutorizacao,
@@ -16,6 +15,9 @@ import { resolverPersonificacao, type ContextoDePersonificacao } from "@/lib/sec
 import { recusaDeEscritaNoCasamento } from "@/lib/security/impersonation-rules";
 import { registrarAuditoria } from "@/lib/audit";
 import { recusaDeEscritaPorManutencao } from "@/lib/platform/maintenance";
+import { registrarAtividadeDoCasamento } from "@/lib/casamento/atividade-do-casamento";
+import { obterSituacaoDoTesteDoCasamento } from "@/lib/casamento/teste-do-casamento";
+import { caminhoFicaAbertoComTesteEncerrado, MENSAGEM_DE_TESTE_ENCERRADO } from "@/lib/pagamento/teste-gratis";
 
 /**
  * Multi-casamento: todo dado do painel do casal pertence a um casamento (weddingId).
@@ -35,6 +37,7 @@ const SELECAO_DO_CASAMENTO = {
   onboardedAt: true,
   customDomain: true,
   suspendedAt: true,
+  trialEndsAt: true,
 } as const;
 
 export type ResumoDoCasamento = {
@@ -49,6 +52,8 @@ export type ResumoDoCasamento = {
   customDomain?: string | null;
   /** Suspenso pela administração: site público fora do ar e painel só para leitura. */
   suspendedAt?: Date | null;
+  /** Fim do teste grátis; sem plano pago depois disso o painel só abre Plano e Conta. */
+  trialEndsAt?: Date | null;
 };
 
 export interface ContextoDoCasamento {
@@ -59,30 +64,6 @@ export interface ContextoDoCasamento {
   viaAdmin: boolean;
   /** "Entrar como este casal": sessão auditada da administração (ver security/impersonation.ts). */
   impersonation?: ContextoDePersonificacao | null;
-}
-
-/** A visita ao painel só é gravada (Wedding.lastActiveAt) se a última tem mais que isto: 1 escrita a cada 30 min. */
-const INTERVALO_PARA_REGISTRAR_ATIVIDADE_EM_MS = 30 * 60 * 1000;
-
-/** Marca a "última atividade" do casamento depois da resposta, no máximo a cada 30 min. Nunca lança erro. */
-function registrarAtividadeDoCasamento(weddingId: string, last: Date | null) {
-  const now = Date.now();
-  if (last && now - last.getTime() < INTERVALO_PARA_REGISTRAR_ATIVIDADE_EM_MS) return;
-  const run = async () => {
-    try {
-      await prisma.wedding.updateMany({
-        where: { id: weddingId, OR: [{ lastActiveAt: null }, { lastActiveAt: { lt: new Date(now - INTERVALO_PARA_REGISTRAR_ATIVIDADE_EM_MS) } }] },
-        data: { lastActiveAt: new Date(now) },
-      });
-    } catch {
-      // só uma estatística: falhar não pode atrapalhar o painel
-    }
-  };
-  try {
-    after(run);
-  } catch {
-    void run(); // fora de uma requisição (script, teste)
-  }
 }
 
 /** Casamento mais antigo: usado pela administração da plataforma e pelos links antigos sem slug. */
@@ -130,6 +111,14 @@ export const obterContextoDoCasamento = cache(async (): Promise<ContextoDoCasame
   return null;
 });
 
+/** O teste grátis acabou e não há plano pago? A administração, o "entrar como" e o casamento principal nunca são barrados. */
+async function testeEncerrado(ctx: ContextoDoCasamento): Promise<boolean> {
+  if (ctx.viaAdmin || ctx.impersonation || ctx.session.userId === ID_DO_SUPER_ADMIN || ctx.session.allowedPaths.includes("*")) return false;
+  if ((await obterCasamentoPrincipal())?.id === ctx.weddingId) return false;
+  const fim = ctx.wedding.trialEndsAt ?? null;
+  return (await obterSituacaoDoTesteDoCasamento(ctx.weddingId, fim ? fim.getTime() : null)).estado === "encerrado";
+}
+
 /**
  * Para Server Actions do painel do casal que SÓ LEEM: exige sessão (e a permissão do módulo, se informada)
  * e um casamento. Lança AuthorizationError caso contrário. Vale também em "entrar como" somente leitura
@@ -159,6 +148,8 @@ export async function exigirCasamento(path?: string): Promise<ContextoDoCasament
   // Modo de manutenção (administração > Configurações): painel só para leitura; a administração nunca é barrada
   const maintenance = await recusaDeEscritaPorManutencao(ctx.session.allowedPaths);
   if (maintenance) throw new ErroDeAutorizacao(maintenance);
+  // Teste grátis encerrado e sem plano: nada é gravado até escolher um plano (o que já existe fica guardado)
+  if (await testeEncerrado(ctx)) throw new ErroDeAutorizacao(MENSAGEM_DE_TESTE_ENCERRADO);
   if (ctx.impersonation?.canEdit) {
     await registrarAuditoria({
       action: "impersonation.write",
@@ -185,6 +176,8 @@ export async function exigirCasamentoNaPagina(path?: string): Promise<ContextoDo
   }
   const ctx = await obterContextoDoCasamento();
   if (!ctx) redirect("/boas-vindas");
+  // Teste grátis encerrado e sem plano: só Plano e Conta abrem; o resto leva à escolha do plano
+  if (path && !caminhoFicaAbertoComTesteEncerrado(path) && (await testeEncerrado(ctx))) redirect("/plano?teste=encerrado");
   return ctx;
 }
 

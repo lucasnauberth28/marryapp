@@ -49,7 +49,7 @@ function ResultadoDoSimulador({ plano, valor, feeCents, netCents }: { plano: Pla
       </p>
       <div className="lp-sim-linhas">
         <div>
-          <span>{plano === "basic" ? "Tarifa do plano Básico" : "Tarifa no Pix"}</span>
+          <span>{plano === "basic" ? "Tarifa durante o teste" : "Tarifa no Pix"}</span>
           <b>{feeCents ? `− ${formatarReais(feeCents)}` : formatarReais(0)}</b>
         </div>
         <div>
@@ -63,7 +63,7 @@ function ResultadoDoSimulador({ plano, valor, feeCents, netCents }: { plano: Pla
 
 /**
  * Simulador de presente por Pix. A conta é a mesma do painel e do checkout (giftAmounts):
- * no Básico vale a taxa do Aceito; no Classic e no VIP o Pix não tem taxa.
+ * no teste grátis (sem plano ativo) vale a taxa do Aceito; no Classic e no VIP o Pix não tem taxa.
  */
 export function SimuladorDePresentes({ classicLabel, vipLabel }: { classicLabel: string; vipLabel: string }) {
   const [plano, setPlano] = useState<PlanoDaTaxaDoPresente>("basic");
@@ -76,7 +76,7 @@ export function SimuladorDePresentes({ classicLabel, vipLabel }: { classicLabel:
     <div className="lp-simulador">
       <div className="lp-abas" role="group" aria-label="Plano">
         <button type="button" aria-pressed={plano === "basic"} onClick={() => setPlano("basic")}>
-          Básico
+          Teste grátis
         </button>
         <button type="button" aria-pressed={plano !== "basic"} onClick={() => setPlano("classic")}>
           {classicLabel} ou {vipLabel}

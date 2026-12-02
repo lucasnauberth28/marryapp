@@ -11,7 +11,7 @@ const LINKS_DO_RODAPE: { title: string; items: { label: string; href: string }[]
     items: [
       { label: "Como funciona", href: "/#como" },
       { label: "Planos", href: "/planos" },
-      { label: "Criar conta grátis", href: "/cadastro?plano=basic" },
+      { label: "Começar teste grátis", href: "/cadastro?plano=basic" },
     ],
   },
   {

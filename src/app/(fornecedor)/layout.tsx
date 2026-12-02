@@ -6,8 +6,7 @@ import { BarraDeAbasDoFornecedor, BotaoDeSair } from "./_components/vendor-nav";
 import { AvisoDeSuspensao } from "./_layout/aviso-de-suspensao";
 import { BarraLateralDoFornecedor, BlocoDaMarca } from "./_layout/barra-lateral";
 import { CabecalhoDoCelular } from "./_layout/cabecalho-do-celular";
-import { LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL, ROTULO_DO_PLANO, nivelEfetivoDoFornecedor } from "./_lib/planos-do-fornecedor";
-import { inicioDoMesEmBrasilia } from "./_lib/datas-do-painel";
+import { ROTULO_DO_PLANO, nivelEfetivoDoFornecedor } from "./_lib/planos-do-fornecedor";
 
 export const metadata: Metadata = {
   title: { default: "Painel do fornecedor", template: "%s · Aceito para Fornecedores" },
@@ -36,13 +35,13 @@ export default async function FornecedorLayout({ children }: { children: React.R
 
   const tier = nivelEfetivoDoFornecedor(vendor.planTier, vendor.planExpiresAt);
   const isFree = tier === "FREE";
-  const [newLeads, monthLeads, unreadNotifications] = await Promise.all([
+  const [newLeads, unreadNotifications] = await Promise.all([
     prisma.vendorLead.count({ where: { vendorId: vendor.id, status: "NEW" } }),
-    isFree ? prisma.vendorLead.count({ where: { vendorId: vendor.id, createdAt: { gte: inicioDoMesEmBrasilia() } } }) : Promise.resolve(0),
     quantidadeNaoLidaDe(session.userId),
   ]);
-  const planLabel = ROTULO_DO_PLANO[tier] ?? "Plano Start";
-  const etiquetaDoPlano = isFree ? `Start · ${Math.min(monthLeads, LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL)} de ${LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL}` : planLabel;
+  const planLabel = ROTULO_DO_PLANO[tier] ?? "Sem plano";
+  const emTeste = !isFree && Boolean(vendor.trialEndsAt) && vendor.planExpiresAt?.getTime() === vendor.trialEndsAt?.getTime();
+  const etiquetaDoPlano = emTeste ? "Teste grátis" : isFree ? (vendor.trialEndsAt ? "Teste encerrado" : "Teste após aprovação") : planLabel;
 
   return (
     <div className="min-h-dvh bg-linho font-sans text-tinta md:flex">

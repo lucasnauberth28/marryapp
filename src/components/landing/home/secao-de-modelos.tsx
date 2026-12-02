@@ -28,7 +28,7 @@ export function SecaoDeModelos() {
       </Aparicao>
       <p className="lp-modelos-cta">
         <LinkEmFormaDeBotao href="/cadastro?plano=basic" arrow>
-          Criar meu site grátis
+          Começar meu site grátis
         </LinkEmFormaDeBotao>
       </p>
     </section>

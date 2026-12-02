@@ -11,12 +11,12 @@ export function Destaque() {
         <Aparicao className="lp-hero-texto">
           <h1 className="lp-titulo lp-h1" id="lp-h1">
             <span>Um convite para cada convidado.</span>
-            <span className="lp-cor">Comece grátis, sem cartão.</span>
+            <span className="lp-cor">14 dias grátis, sem cartão.</span>
           </h1>
           <p className="lp-lead">O site do casamento, as confirmações de presença e os presentes em dinheiro, num painel só.</p>
           <div className="lp-acoes">
             <LinkEmFormaDeBotao href="/cadastro?plano=basic" arrow>
-              Criar conta grátis
+              Começar 14 dias grátis
             </LinkEmFormaDeBotao>
             <LinkEmFormaDeBotao href="/#como" tone="branco">
               Ver como funciona

@@ -9,21 +9,23 @@ export const CONFIGURACAO_DOS_PLANOS = {
   // Casais
   basic: {
     type: "COUPLE" as const,
-    name: "Plano Básico",
+    // Não é um plano: é o teste grátis de 14 dias, sem cartão. Todo plano de verdade é pago.
+    name: "Teste grátis",
     price: 0,
-    period: "Gratuito",
-    badge: "Para começar",
+    period: "14 dias grátis",
+    badge: "Sem cartão",
     features: [
-      "Site do casamento com endereço no Aceito",
-      "Lista de convidados e confirmações de presença",
+      "14 dias para usar o Aceito sem pagar e sem cartão",
+      "Site, convidados, confirmações, mesas e convite digital",
       "Presentes em dinheiro por Pix e cartão",
-      `Taxa de ${ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido`,
+      `Taxa de ${ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido durante o teste`,
+      "Depois, escolha o Classic ou o VIP para continuar",
     ],
   },
   classic: {
     type: "COUPLE" as const,
     name: "Plano Classic",
-    price: 14900, // R$ 149,00
+    price: 17900, // R$ 179,00 (tabela; o fundador paga R$ 149,00, ver fundadores.ts)
     period: "Pagamento único",
     badge: "Convite e entrada",
     // Só entra aqui o que o plano diferencia de fato: WhatsApp pelo painel e código QR são travados em wedding-plan-modules.
@@ -36,7 +38,7 @@ export const CONFIGURACAO_DOS_PLANOS = {
   vip: {
     type: "COUPLE" as const,
     name: "Plano VIP",
-    price: 29900, // R$ 299,00
+    price: 35900, // R$ 359,00 (tabela; o fundador paga R$ 299,00)
     period: "Pagamento único",
     badge: "Endereço próprio",
     features: [
@@ -48,20 +50,21 @@ export const CONFIGURACAO_DOS_PLANOS = {
   // Fornecedores
   start: {
     type: "VENDOR" as const,
-    name: "Fornecedor Start",
+    // Não é um plano: é o teste grátis de 30 dias, que começa quando a curadoria aprova o perfil.
+    name: "Teste grátis",
     price: 0,
-    period: "Gratuito",
-    badge: "Iniciante",
+    period: "30 dias grátis",
+    badge: "Sem cartão",
     features: [
+      "30 dias com tudo do Pro, a partir da aprovação do perfil",
       "Perfil na vitrine de fornecedores, após curadoria",
-      "1 região de atendimento",
-      "Até 3 pedidos de orçamento por mês",
+      "Depois, escolha o Pro ou o Master para continuar recebendo pedidos",
     ],
   },
   pro: {
     type: "VENDOR" as const,
     name: "Fornecedor Pro",
-    price: 9900, // R$ 99,00
+    price: 11900, // R$ 119,00 (tabela; o fundador paga R$ 99,00)
     period: "/ mês",
     badge: "Para crescer",
     features: [
@@ -75,7 +78,7 @@ export const CONFIGURACAO_DOS_PLANOS = {
   master: {
     type: "VENDOR" as const,
     name: "Fornecedor Master",
-    price: 24900, // R$ 249,00
+    price: 29900, // R$ 299,00 (tabela; o fundador paga R$ 249,00)
     period: "/ mês",
     badge: "Alta performance",
     features: [

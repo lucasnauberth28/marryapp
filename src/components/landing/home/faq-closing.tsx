@@ -16,7 +16,7 @@ function perguntasDaHome(catalog: Catalogo): Pergunta[] {
   return [
     {
       q: "Preciso pagar para começar?",
-      a: `Não. Vocês começam grátis, sem mensalidade e sem cartão. Na hora de escolher o plano, as condições de cada um aparecem lado a lado. ${classic} (${formatarReaisEnxuto(catalog.plans.classic.price)}) e ${vip} (${formatarReaisEnxuto(catalog.plans.vip.price)}) têm pagamento único.`,
+      a: `Não para começar: são 14 dias de teste grátis, sem cartão. Depois, é preciso escolher um plano para continuar editando. ${classic} (${formatarReaisEnxuto(catalog.plans.classic.price)}) e ${vip} (${formatarReaisEnxuto(catalog.plans.vip.price)}) têm pagamento único, e quem entra como fundador paga menos, até acabarem as vagas ou o prazo.`,
     },
     { q: "Os convidados precisam criar conta?", a: "Não. Eles abrem o link, digitam o próprio WhatsApp e respondem." },
     {
@@ -89,9 +89,9 @@ export function Encerramento() {
             <br />
             ao fim da página.
           </h2>
-          <p>Se chegaram até aqui, o próximo passo é criar a conta. Começar é grátis.</p>
+          <p>Se chegaram até aqui, o próximo passo é criar a conta. O teste de 14 dias é grátis.</p>
           <LinkEmFormaDeBotao href="/cadastro?plano=basic" tone="claro" arrow>
-            Criar conta grátis
+            Começar teste grátis
           </LinkEmFormaDeBotao>
         </div>
         <figure className="lp-final-liz">

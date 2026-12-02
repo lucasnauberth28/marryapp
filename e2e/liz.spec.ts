@@ -16,8 +16,8 @@ const painel = (page: Page) => page.getByRole("dialog", { name: "Liz, sua assist
 /** Casal novo no plano Básico com o onboarding feito (não depende do título da tela de boas-vindas, que muda de texto). */
 async function criarCasalPronto(page: Page, prefixo: string) {
   await page.goto("/cadastro?tipo=casal");
-  await page.getByRole("radio", { name: /Básico/ }).click();
-  await page.getByRole("button", { name: /Continuar com o Básico/ }).click();
+  await page.getByRole("radio", { name: /Teste grátis/ }).click();
+  await page.getByRole("button", { name: /Continuar com o Teste grátis/ }).click();
   await page.getByLabel("Seu nome", { exact: true }).fill("Ana Teste Silva");
   await page.getByLabel("E-mail").fill(emailUnico(prefixo));
   await page.getByLabel("WhatsApp").fill("(11) 98765-4321");
@@ -98,13 +98,13 @@ test("escrever a dúvida procura no guia; sem resultado a Liz diz que não sabe 
 test("dúvida de recurso de plano avisa do plano e mostra os passos", async ({ page }) => {
   await abrirResumo(page);
   await botao(page).click();
-  await painel(page).getByRole("button", { name: "Convidados", exact: true }).click();
-  await painel(page).getByRole("button", { name: "Como registro a entrada dos convidados com código QR?" }).click();
-  await expect(painel(page).getByText(/Este recurso é do plano Classic/)).toBeVisible();
-  await expect(painel(page).getByRole("list").filter({ hasText: "Ler código QR" }).first()).toBeVisible();
+  await painel(page).getByRole("button", { name: "Site e endereço", exact: true }).click();
+  await painel(page).getByRole("button", { name: "Como peço um endereço personalizado para o site?" }).click();
+  await expect(painel(page).getByText(/Este recurso é do plano VIP/)).toBeVisible();
+  await expect(painel(page).getByRole("list").filter({ hasText: "Pedir este endereço" }).first()).toBeVisible();
   // Recomeçar apaga a conversa
   await painel(page).getByRole("button", { name: "Recomeçar a conversa" }).click();
-  await expect(painel(page).getByText(/Este recurso é do plano Classic/)).toHaveCount(0);
+  await expect(painel(page).getByText(/Este recurso é do plano VIP/)).toHaveCount(0);
 });
 
 test("o botão fica acima da barra inferior no celular e some com uma janela aberta", async ({ browser }) => {

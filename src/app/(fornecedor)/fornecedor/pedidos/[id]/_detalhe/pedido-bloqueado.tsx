@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, CalendarDays, Lock, MapPin } from "lucide-react";
 import { Aparicao } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
-import { LINK_DO_PLANO, LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL } from "../../../../_lib/planos-do-fornecedor";
+import { LINK_DO_PLANO } from "../../../../_lib/planos-do-fornecedor";
 import { ESTILO_DO_BOTAO_PRIMARIO, ESTILO_DO_CARTAO, ESTILO_DO_SOBRETITULO } from "./estilos";
 
 interface PropriedadesDoPedidoBloqueado {
@@ -21,7 +21,7 @@ export function VoltarAosPedidos() {
   );
 }
 
-/** Pedido além do limite do Plano Start: só primeiro nome, data e cidade. */
+/** Pedido de fornecedor sem plano ativo: só primeiro nome, data e cidade. */
 export function PedidoBloqueado({ firstName, date, location, arrived }: PropriedadesDoPedidoBloqueado) {
   return (
     <div className="flex flex-col gap-6">
@@ -38,7 +38,7 @@ export function PedidoBloqueado({ firstName, date, location, arrived }: Propried
       <Aparicao variant="up" delay={80}>
         <section aria-labelledby="bloqueado-titulo" className={cn(ESTILO_DO_CARTAO, "flex max-w-2xl flex-col gap-4")}>
           <h2 id="bloqueado-titulo" className="text-lg font-semibold">
-            Pedido bloqueado pelo Plano Start
+            Pedido bloqueado: sem plano ativo
           </h2>
           <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-0.5">
@@ -57,7 +57,7 @@ export function PedidoBloqueado({ firstName, date, location, arrived }: Propried
             </div>
           </dl>
           <p className="text-tinta-suave">
-            Este casal pediu orçamento depois dos {LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL} pedidos do mês do Plano Start. Assine o Pro para ver o nome completo, o WhatsApp, o e-mail e a mensagem, e para responder ao pedido.
+            Este casal pediu orçamento depois do fim do seu teste grátis. Assine o Pro para ver o nome completo, o WhatsApp, o e-mail e a mensagem, e para responder ao pedido.
           </p>
           <Link href={LINK_DO_PLANO} className={cn(ESTILO_DO_BOTAO_PRIMARIO, "w-full sm:w-fit")}>
             <Lock aria-hidden="true" className="size-[18px]" />

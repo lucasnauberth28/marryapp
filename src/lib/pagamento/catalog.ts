@@ -7,6 +7,7 @@
 //  - O novo preço vale só para compras novas: Subscription.amount guarda o que foi cobrado e nada aqui o recalcula.
 //  - Planos gratuitos (Básico e Start) continuam gratuitos: a mescla ignora preço de override nesses planos.
 //  - Preço pago fica entre R$ 1,00 (a menor cobrança que o Pix aceita) e R$ 10.000,00; valor fora disso é ignorado.
+import type { EstadoDosFundadores } from "./fundadores.ts";
 import { CONFIGURACAO_DOS_PLANOS, type ChaveDoPlano } from "./plans.ts";
 import { MODULOS_DO_CASAL, calcularPrecoDoPlanoPersonalizado, pisosDosPlanosProntos, type ModuloDePreco } from "./pricing-modules.ts";
 
@@ -32,6 +33,8 @@ export interface PlanoDoCatalogo {
 export interface Catalogo {
   plans: Record<ChaveDoPlano, PlanoDoCatalogo>;
   modules: ModuloDePreco[];
+  /** Vagas e prazo do preço de fundador. Só vem de obterCatalogoComFundadores (páginas que mostram preço); quem cobra calcula à parte. */
+  fundadores?: EstadoDosFundadores;
 }
 
 /** Uma linha de CatalogPrice (só o que a mescla usa). */

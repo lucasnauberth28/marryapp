@@ -47,7 +47,7 @@ function RodapeDoMenu({ open, aoFechar }: Pick<Propriedades, "open" | "aoFechar"
       </div>
       <p className="mb-2 text-sm text-tinta-suave">Foi convidado para um casamento? Use o link enviado pelo casal. Você não precisa criar uma conta.</p>
       <Link href="/cadastro?plano=basic" onClick={aoFechar} className={cn(estiloDoBotao.primary, estiloDoBotao.block)}>
-        Criar conta grátis
+        Começar teste grátis
       </Link>
       <Link href="/login" onClick={aoFechar} className={cn(estiloDoBotao.secondary, estiloDoBotao.block)}>
         Entrar

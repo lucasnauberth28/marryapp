@@ -87,8 +87,8 @@ export async function entrarComoAdmin(page: Page, senhaDeEmergencia: string) {
 /** Cria a conta de um casal no plano Básico (gratuito) e termina no onboarding. */
 export async function cadastrarCasal(page: Page, email: string) {
   await page.goto("/cadastro?tipo=casal");
-  await page.getByRole("radio", { name: /Básico/ }).click();
-  await page.getByRole("button", { name: /Continuar com o Básico/ }).click();
+  await page.getByRole("radio", { name: /Teste grátis/ }).click();
+  await page.getByRole("button", { name: /Continuar com o Teste grátis/ }).click();
   await page.getByLabel("Seu nome", { exact: true }).fill("Ana Teste Silva");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("WhatsApp").fill("(11) 98765-4321");
@@ -138,8 +138,8 @@ export function cnpjValido() {
 /** Conta nova de fornecedor no plano Start (gratuito). Termina logado, no painel do fornecedor. */
 export async function cadastrarFornecedor(page: Page, email: string, nome: string, empresa: string) {
   await page.goto("/cadastro?tipo=fornecedor");
-  await page.getByRole("radio", { name: /Start/ }).click();
-  await page.getByRole("button", { name: /Continuar com o Start/ }).click();
+  await page.getByRole("radio", { name: /Teste grátis/ }).click();
+  await page.getByRole("button", { name: /Continuar com o Teste grátis/ }).click();
   await page.getByLabel("Seu nome", { exact: true }).fill(nome);
   await page.getByLabel("Nome do negócio").fill(empresa);
   await page.getByLabel("Cidade onde atende").fill("Campinas");

@@ -8,11 +8,14 @@ test("home mostra a oferta, os planos e os links de cadastro", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Um convite para cada convidado");
   // O banner não fala da taxa: ela aparece na hora de escolher o plano (e no simulador), vinda da fonte única (3,99%).
   await expect(page.getByRole("heading", { level: 1 })).not.toContainText("3,99%");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Comece grátis");
-  await expect(page.locator("#planos")).toContainText("3,99%");
-  for (const plano of ["basic", "classic", "vip"]) {
-    await expect(page.locator(`main a[href="/cadastro?plano=${plano}"]`).first()).toBeVisible();
-  }
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("14 dias grátis");
+  await expect(page.locator("#planos")).toContainText("14 dias grátis");
+  await expect(page.locator("#planos")).toContainText("Classic");
+  await expect(page.locator("#planos")).toContainText("VIP");
+  await expect(page.locator('main a[href="/cadastro?plano=basic"]').first()).toBeVisible();
+  // Preço de fundador: a tabela riscada, o preço de lançamento e a faixa com o prazo e as vagas
+  await expect(page.locator("#planos").getByRole("note")).toContainText("Preço de fundador até 15/03/2027");
+  await expect(page.locator("#planos s").first()).toContainText("R$ 179");
   await expect(page.locator('main a[href="/fornecedores"]').first()).toBeVisible();
 });
 
@@ -26,7 +29,7 @@ test("o convite de exemplo responde e o painel de exemplo conta", async ({ page 
   await expect(page.getByText("Painel: 86 de 140 convites confirmados")).toBeVisible();
 });
 
-test("simulador de presentes: Básico desconta a taxa, Classic não desconta no Pix", async ({ page }) => {
+test("simulador de presentes: o teste desconta a taxa, Classic não desconta no Pix", async ({ page }) => {
   await page.goto("/");
   const campo = page.locator("#lp-v-presente");
   await campo.scrollIntoViewIfNeeded();

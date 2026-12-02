@@ -1,6 +1,7 @@
 // Textos, fotos e planos da tela de acesso (entrar e criar conta). Sem dependências de servidor.
 import type { ChaveDoPlano } from "@/lib/pagamento/plans";
 import { catalogoPadrao, precoDoPlanoPersonalizadoNoCatalogo, type Catalogo } from "@/lib/pagamento/catalog";
+import { precoDeFundadorSeAberto } from "@/lib/pagamento/fundadores";
 import { RESUMO_DO_CADASTRO, rotuloDoPlano } from "@/lib/pagamento/plan-copy";
 
 import { formatarReaisEnxuto } from "@/lib/formatacao/dinheiro";
@@ -25,6 +26,8 @@ export interface OpcaoDePlano {
   period: string;
   features: string[];
   popular?: boolean;
+  /** Preço de fundador (centavos) enquanto valem as vagas; o `price` continua sendo a tabela. */
+  precoDeFundador?: number;
 }
 
 /** Nome sem o prefixo "Plano"/"Fornecedor": "Classic", "Pro", "Master". */
@@ -39,9 +42,10 @@ export function opcaoDePlano(key: ChaveDoPlano, catalog: Catalogo = catalogoDeAp
     name: nomeCurtoDoPlano(plan.name),
     summary: RESUMO_DO_CADASTRO[key],
     price: plan.price,
-    period: plan.price === 0 ? "sem mensalidade" : plan.type === "VENDOR" ? "por mês" : "pagamento único",
+    period: plan.price === 0 ? (plan.type === "VENDOR" ? "30 dias grátis" : "14 dias grátis") : plan.type === "VENDOR" ? "por mês" : "pagamento único",
     features: [...plan.features],
     popular: plan.isPopular === true,
+    precoDeFundador: precoDeFundadorSeAberto(key, plan.price, catalog.fundadores) ?? undefined,
   };
 }
 

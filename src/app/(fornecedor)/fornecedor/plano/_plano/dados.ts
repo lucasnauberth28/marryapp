@@ -6,7 +6,6 @@ import { detalharPreco } from "@/lib/pagamento/checkout-pricing";
 import { proximoFimDoPeriodoDoFornecedor, nivelDoFornecedorParaOPlano } from "@/lib/pagamento/subscription-period";
 import { creditoDeUpgrade } from "@/lib/pagamento/upgrade-credit";
 import { inicioDoMesEmBrasilia } from "../../../_lib/datas-do-painel";
-import { LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL } from "../../../_lib/planos-do-fornecedor";
 import { UM_DIA_EM_MS, formatarData } from "./datas";
 
 type Catalogo = Awaited<ReturnType<typeof obterCatalogo>>;
@@ -14,6 +13,7 @@ interface FornecedorDoPlano {
   id: string;
   planTier: string;
   planExpiresAt: Date | null;
+  trialEndsAt: Date | null;
 }
 
 const PLANO_DO_NIVEL: Record<string, "start" | "pro" | "master"> = { FREE: "start", PRO: "pro", MASTER: "master" };
@@ -63,17 +63,20 @@ export function situacaoDoPlano(v: FornecedorDoPlano, catalog: Catalogo, monthLe
   const expiresAt = v.planExpiresAt;
   const hasActivePeriod = expiresAt !== null && expiresAt.getTime() > now.getTime();
   const daysLeft = isPaid && expiresAt ? Math.max(0, Math.ceil((expiresAt.getTime() - now.getTime()) / UM_DIA_EM_MS)) : null;
-  const planName = nomeCurtoDoPlano(opcaoDePlano(PLANO_DO_NIVEL[v.planTier] ?? "start", catalog).name);
+  // Teste grátis: o Pro por 30 dias, sem pagamento. Vale até a data de fim do teste; pagar antes soma o período pago.
+  const emTeste = isPaid && v.trialEndsAt !== null && expiresAt !== null && expiresAt.getTime() <= v.trialEndsAt.getTime();
+  const nomeDoNivel = nomeCurtoDoPlano(opcaoDePlano(PLANO_DO_NIVEL[v.planTier] ?? "start", catalog).name);
+  const planName = emTeste ? `${nomeDoNivel} · teste grátis` : nomeDoNivel;
   const options = [opcaoDePlano("pro", catalog), opcaoDePlano("master", catalog)];
   const details: { label: string; value: string }[] = isPaid
     ? [
-        ...(expiresAt ? [{ label: "Pago até", value: formatarData(expiresAt, now) }] : []),
+        ...(expiresAt ? [{ label: emTeste ? "Teste grátis até" : "Pago até", value: formatarData(expiresAt, now) }] : []),
         { label: "Pedidos este mês", value: `${monthLeads} · ilimitados` },
         { label: "Forma de pagamento", value: "Pix, mês a mês" },
       ]
     : [
-        { label: "Pedidos este mês", value: `${Math.min(monthLeads, LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL)} de ${LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL}` },
-        { label: "Valor", value: "Gratuito" },
+        { label: "Pedidos este mês", value: `${monthLeads} · bloqueados até assinar` },
+        { label: "Situação", value: v.trialEndsAt ? "Teste grátis encerrado" : "O teste de 30 dias começa quando o perfil for aprovado" },
       ];
   return { expiresAt, hasActivePeriod, daysLeft, planName, options, details, endLabels: fimDeCadaPlano(options, v, now), credits: creditoDeCadaPlano(options, v, catalog, now) };
 }

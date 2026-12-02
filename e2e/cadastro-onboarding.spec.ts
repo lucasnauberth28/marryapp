@@ -4,7 +4,7 @@ import { SENHA, emailUnico, expect, test } from "./helpers";
 
 test("o cadastro não pede a data e guarda o plano escolhido", async ({ page }) => {
   await page.goto("/cadastro?tipo=casal&plano=classic");
-  await expect(page.getByRole("heading", { name: /Escolham o plano/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Como vocês querem começar/ })).toBeVisible();
   await expect(page.getByRole("radio", { name: /^Classic/ })).toHaveAttribute("aria-checked", "true");
   await page.getByRole("button", { name: /Continuar com o Classic/ }).click();
 
@@ -20,8 +20,8 @@ test("o cadastro não pede a data e guarda o plano escolhido", async ({ page }) 
 test("do cadastro ao painel: uma tela de nomes e data, e a data chega ao site", async ({ page }) => {
   const ano = new Date().getFullYear() + 1;
   await page.goto("/cadastro?tipo=casal");
-  await page.getByRole("radio", { name: /Básico/ }).click();
-  await page.getByRole("button", { name: /Continuar com o Básico/ }).click();
+  await page.getByRole("radio", { name: /Teste grátis/ }).click();
+  await page.getByRole("button", { name: /Continuar com o Teste grátis/ }).click();
   await page.getByLabel("Seu nome", { exact: true }).fill("Ana Teste Silva");
   await page.getByLabel("E-mail").fill(emailUnico("onb"));
   await page.getByLabel("WhatsApp").fill("(11) 98765-4321");

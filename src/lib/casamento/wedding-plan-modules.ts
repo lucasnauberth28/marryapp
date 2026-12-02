@@ -17,6 +17,9 @@ import { MODULOS_DO_CASAL, MODULOS_DO_CLASSIC } from "../pagamento/pricing-modul
 export const MODULOS_COM_BLOQUEIO = ["qrcode", "customDomain", "convite"] as const;
 export type ModuloComBloqueio = (typeof MODULOS_COM_BLOQUEIO)[number];
 
+/** Durante o teste grátis do casal: o essencial para usar de verdade (sem o Pix sem taxa nem o endereço próprio, que são dos planos pagos). */
+export const MODULOS_DO_TESTE_GRATIS = ["site", "tables", "qrcode", "convite"] as const;
+
 const TODOS_OS_IDS_DE_MODULO = MODULOS_DO_CASAL.map((m) => m.id);
 
 /** O convite digital animado não é um módulo avulso do catálogo: vem junto dos planos prontos Classic e VIP. */

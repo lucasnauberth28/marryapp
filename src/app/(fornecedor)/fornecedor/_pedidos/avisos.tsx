@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Aparicao } from "@/components/motion/reveal";
 import { pluralizar } from "@/lib/formatacao/plural";
-import { LINK_DO_PLANO, LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL } from "../../_lib/planos-do-fornecedor";
+import { LINK_DO_PLANO } from "../../_lib/planos-do-fornecedor";
 
 const BOTAO_PRINCIPAL = "inline-flex min-h-11 items-center gap-2 rounded-xl bg-ameixa px-4 text-[15px] font-semibold text-on-ameixa transition-colors hover:bg-ameixa-hover";
 
@@ -25,22 +25,19 @@ export function AvisoDoPerfilEmAnalise({ rejeitado }: { rejeitado: boolean }) {
   );
 }
 
-function textosDoLimite(monthLocked: number, used: number, remaining: number) {
-  const limite = LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL;
+function textosDoLimite(monthLocked: number) {
   if (monthLocked > 0) {
     return {
       titulo: `${pluralizar(monthLocked, "pedido bloqueado", "pedidos bloqueados")} este mês`,
-      texto: `Você usou os ${limite} pedidos do Plano Start. Assine o Pro para ver o contato desses casais e receber pedidos ilimitados.`,
+      texto: "O teste grátis acabou e não há plano ativo. Assine o Pro para ver o contato desses casais e receber pedidos ilimitados.",
     };
   }
-  if (remaining > 0) return { titulo: `${used} de ${limite} pedidos usados este mês`, texto: "No Pro os pedidos são ilimitados e o casal fala com você direto no WhatsApp." };
-  return { titulo: `Você usou os ${limite} pedidos do Plano Start este mês`, texto: "Os próximos pedidos deste mês chegam bloqueados. No Pro os pedidos são ilimitados." };
+  return { titulo: "Seu teste grátis acabou", texto: "Os próximos pedidos chegam bloqueados até você assinar. No Pro os pedidos são ilimitados e o casal fala com você direto no WhatsApp." };
 }
 
-/** Plano Start: quantos pedidos já foram usados no mês e o convite ao Pro. */
-export function AvisoDoPlanoInicial({ monthLocked, monthCount }: { monthLocked: number; monthCount: number }) {
-  const used = Math.min(monthCount, LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL);
-  const { titulo, texto } = textosDoLimite(monthLocked, used, LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL - used);
+/** Sem plano ativo (teste encerrado): quantos pedidos chegaram bloqueados e o convite ao Pro. */
+export function AvisoDoPlanoInicial({ monthLocked, aguardandoAprovacao = false }: { monthLocked: number; monthCount?: number; aguardandoAprovacao?: boolean }) {
+  const { titulo, texto } = aguardandoAprovacao ? { titulo: "Seu teste grátis de 30 dias começa na aprovação", texto: "Quando a curadoria aprovar o perfil, você usa tudo do Pro por 30 dias, sem cartão." } : textosDoLimite(monthLocked);
   return (
     // No celular a lista de pedidos vem primeiro e o convite ao Pro fecha a página, como no design.
     <Aparicao variant="up" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-salvia-suave px-5 py-4 max-md:order-last">

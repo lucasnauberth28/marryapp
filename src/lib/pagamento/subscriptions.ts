@@ -1,4 +1,5 @@
 import "server-only";
+import { CODIGO_DE_FUNDADOR } from "@/lib/pagamento/fundadores";
 import { PaymentStatus, VendorPlanTier } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { valorPagoConfere } from "@/lib/security/webhook-signature";
@@ -13,7 +14,8 @@ type AssinaturaPaga = { id: string; planId: string; planType: string; userId: st
 
 /** O uso do cupom só conta com o pagamento aprovado, e nunca passa do limite. */
 async function contarUsoDoCupom(tx: Transacao, sub: AssinaturaPaga) {
-  if (!sub.couponCode) return;
+  // O preço de fundador não é uma linha da tabela de cupons: as vagas saem da contagem de assinaturas (fundadores-server.ts)
+  if (!sub.couponCode || sub.couponCode === CODIGO_DE_FUNDADOR) return;
   const counted = await tx.$executeRaw`
     UPDATE "coupons" SET "redemptions" = "redemptions" + 1
     WHERE "code" = ${sub.couponCode} AND ("maxRedemptions" IS NULL OR "redemptions" < "maxRedemptions")`;

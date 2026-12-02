@@ -5,6 +5,8 @@ import { resolverPlanoNoCatalogo } from "@/lib/pagamento/catalog";
 import { obterCatalogo } from "@/lib/pagamento/catalog-server";
 import { nivelDoFornecedorParaOPlano } from "@/lib/pagamento/subscription-period";
 import { creditoDeUpgrade } from "@/lib/pagamento/upgrade-credit";
+import { CODIGO_DE_FUNDADOR, descontoDeFundador, recebePrecoDeFundador } from "@/lib/pagamento/fundadores";
+import { obterEstadoDosFundadores, primeiroPagamentoDeFundador } from "@/lib/pagamento/fundadores-server";
 import {
   MENSAGEM_DO_PROBLEMA_DO_CUPOM,
   problemaDoCupom,
@@ -29,7 +31,8 @@ type Cupom = NonNullable<Awaited<ReturnType<typeof prisma.coupon.findUnique>>>;
 /** Confere o código do cupom (formato, existência e regras do plano). Sem código, segue sem cupom. */
 async function conferirCupom(rawCoupon: unknown, planId: string, now: Date): Promise<{ coupon: Cupom | null; couponCode: string | null } | { error: string; field: "coupon" }> {
   const raw = typeof rawCoupon === "string" ? rawCoupon.trim() : "";
-  if (!raw) return { coupon: null, couponCode: null };
+  // "FUNDADORES" não é um cupom digitável: é o preço de fundador, que a cotação aplica sozinha
+  if (!raw || raw.toUpperCase() === CODIGO_DE_FUNDADOR) return { coupon: null, couponCode: null };
   const couponCode = normalizarCodigoDoCupom(raw);
   if (!couponCode) return { error: MENSAGEM_DO_PROBLEMA_DO_CUPOM.invalid, field: "coupon" };
   const coupon = await prisma.coupon.findUnique({ where: { code: couponCode } });
@@ -39,13 +42,15 @@ async function conferirCupom(rawCoupon: unknown, planId: string, now: Date): Pro
   return { coupon, couponCode };
 }
 
-type ContaDaCotacao = { name: string; username: string; weddingId: string | null; partnerVendorId: string | null; partnerVendor: { planTier: VendorPlanTier; planExpiresAt: Date | null } | null };
+type ContaDaCotacao = { name: string; username: string; weddingId: string | null; partnerVendorId: string | null; partnerVendor: { planTier: VendorPlanTier; planExpiresAt: Date | null; trialEndsAt: Date | null } | null };
 
 /** Fornecedor que sobe de plano (Pro -> Master) ganha o valor dos dias pagos que sobraram. */
 function creditoDaTroca(plan: { type: "COUPLE" | "VENDOR"; price: number }, planId: string, vendor: ContaDaCotacao["partnerVendor"], catalog: Awaited<ReturnType<typeof obterCatalogo>>, now: Date): number {
   const newTier = plan.type === "VENDOR" ? nivelDoFornecedorParaOPlano(planId) : null;
   const currentKey = vendor?.planTier === "PRO" ? "pro" : vendor?.planTier === "MASTER" ? "master" : null;
   if (!newTier || !vendor || !currentKey) return 0;
+  // Teste grátis não gera crédito: não houve pagamento (vale até o fim do teste; depois de pagar, o período segue o pago)
+  if (vendor.trialEndsAt && vendor.planExpiresAt && vendor.planExpiresAt.getTime() <= vendor.trialEndsAt.getTime()) return 0;
   return creditoDeUpgrade({
     currentTier: vendor.planTier,
     currentExpiresAt: vendor.planExpiresAt,
@@ -78,7 +83,7 @@ export async function cotarAssinatura(params: {
 
   const user = await prisma.user.findUnique({
     where: { id: params.userId },
-    select: { name: true, username: true, weddingId: true, partnerVendorId: true, partnerVendor: { select: { planTier: true, planExpiresAt: true } } },
+    select: { name: true, username: true, weddingId: true, partnerVendorId: true, partnerVendor: { select: { planTier: true, planExpiresAt: true, trialEndsAt: true } } },
   });
   if (!user) return { ok: false, error: "Conta não encontrada." };
   // Plano de fornecedor só para conta de fornecedor, e vice-versa.
@@ -88,9 +93,21 @@ export async function cotarAssinatura(params: {
   if ("error" in cupom) return { ok: false, error: cupom.error, field: cupom.field };
 
   const credit = creditoDaTroca(plan, planId, user.partnerVendor, catalog, now);
-  const breakdown = detalharPreco({ price: plan.price, credit, coupon: cupom.coupon });
+  const comCupom = detalharPreco({ price: plan.price, credit, coupon: cupom.coupon });
+  // Preço de fundador: cupom automático do checkout. Não soma com cupom digitado: vale o que sai mais barato para a pessoa.
+  const [estado, primeiroPagamento] = await Promise.all([obterEstadoDosFundadores(now), primeiroPagamentoDeFundador(params.userId)]);
+  const fundador = recebePrecoDeFundador({ planId, precoDeTabela: plan.price, estado, primeiroPagamentoDeFundador: primeiroPagamento, agora: now });
+  const comFundador = fundador ? detalharPreco({ price: plan.price, credit, coupon: { percentOff: null, amountOff: descontoDeFundador(planId, plan.price) } }) : null;
+  const usaFundador = comFundador !== null && (!cupom.coupon || comFundador.discount >= comCupom.discount);
   return {
     ok: true,
-    quote: { planId, modules, plan, user: { name: user.name, username: user.username, weddingId: user.weddingId }, couponCode: cupom.coupon ? cupom.couponCode : null, breakdown },
+    quote: {
+      planId,
+      modules,
+      plan,
+      user: { name: user.name, username: user.username, weddingId: user.weddingId },
+      couponCode: usaFundador ? CODIGO_DE_FUNDADOR : cupom.coupon ? cupom.couponCode : null,
+      breakdown: usaFundador ? comFundador : comCupom,
+    },
   };
 }

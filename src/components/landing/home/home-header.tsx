@@ -82,7 +82,7 @@ function MenuEmTelaCheiaDaHome({ dialog, closeButton, open, aoFechar, aoFecharCo
         </div>
         <p className="lp-mudo">Foi convidado para um casamento? Use o link enviado pelo casal. Você não precisa criar uma conta.</p>
         <LinkEmFormaDeBotao href="/cadastro?plano=basic" arrow>
-          Criar conta grátis
+          Começar teste grátis
         </LinkEmFormaDeBotao>
         <LinkEmFormaDeBotao href="/login" tone="branco">
           Entrar
@@ -120,7 +120,7 @@ export function CabecalhoDaHome() {
               Entrar
             </Link>
             <LinkEmFormaDeBotao href="/cadastro?plano=basic" className="lp-nav-cta">
-              Criar conta grátis
+              Começar teste grátis
             </LinkEmFormaDeBotao>
             <button ref={menuButton} type="button" className="lp-menu-btn" onClick={() => setOpen(true)} aria-label="Abrir menu" aria-expanded={open} aria-controls="lp-menu">
               <Menu aria-hidden="true" className="lp-ico" />

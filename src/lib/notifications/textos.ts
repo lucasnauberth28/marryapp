@@ -111,13 +111,13 @@ function textoDoVencimentoDoPlano(event: Evento<"plan_expiring" | "plan_expired"
   if (event.type === "plan_expired") {
     return {
       title: "Seu plano venceu",
-      body: `O plano ${limparTextoDaNotificacao(event.planName, 40, "pago")} chegou ao fim e o perfil voltou ao Start, com até 3 pedidos por mês. Renove quando quiser.`,
+      body: `O plano ${limparTextoDaNotificacao(event.planName, 40, "pago")} chegou ao fim e o perfil ficou sem plano e os novos pedidos chegam bloqueados. Renove quando quiser.`,
       href: "/fornecedor/plano",
     };
   }
   const plan = limparTextoDaNotificacao(event.planName, 40, "plano");
   const title = event.daysLeft <= 1 ? "Seu plano vence amanhã" : `Seu plano vence em ${event.daysLeft} dias`;
-  return { title, body: `O plano ${plan} está perto de vencer. Renove pelo Pix para não voltar ao Start.`, href: "/fornecedor/plano" };
+  return { title, body: `O plano ${plan} está perto de vencer. Renove pelo Pix para não perder os pedidos.`, href: "/fornecedor/plano" };
 }
 
 /** Monta título, texto e destino de cada aviso. Sem travessão, sem jargão. */

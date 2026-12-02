@@ -1,11 +1,11 @@
-/** Plano Start (gratuito): até 3 pedidos de orçamento por mês (ver PLANS_CONFIG.start em lib/plans). */
-export const LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL = 3;
+/** Sem plano pago (teste encerrado): nenhum pedido novo chega liberado; o fornecedor vê só o primeiro nome, a data e a cidade até assinar. */
+export const LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL = 0;
 
 /** Página do plano no painel (assinar, renovar ou trocar). */
 export const LINK_DO_PLANO = "/fornecedor/plano";
 
 export const ROTULO_DO_PLANO: Record<string, string> = {
-  FREE: "Plano Start",
+  FREE: "Sem plano",
   PRO: "Plano Pro",
   MASTER: "Plano Master",
 };

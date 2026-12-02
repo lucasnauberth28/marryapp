@@ -15,14 +15,14 @@ interface PropriedadesDoPagamento {
   aoPagarDepois: () => void;
 }
 
-export function EtapaDoPagamento({ titulo, plan, customModules, isVendor, leaving, aoPagar, aoPagarDepois }: PropriedadesDoPagamento) {
+export function EtapaDoPagamento({ titulo, plan, customModules, leaving, aoPagar, aoPagarDepois }: PropriedadesDoPagamento) {
   return (
     <section aria-labelledby="cadastro-titulo" className="step-in flex flex-col gap-6">
       <Titulo ref={titulo} title="Falta só o Pix" text="A conta já está criada. O plano é ativado assim que o pagamento for confirmado." />
       <PixDaAssinatura planId={plan.id} modules={plan.id === "custom" ? customModules : undefined} planName={`Plano ${plan.name}`} onPaid={aoPagar} />
       <div className="flex flex-col gap-3">
         <button type="button" onClick={aoPagarDepois} disabled={leaving} className={cn(estiloDoBotao.quiet, "self-center")}>
-          {isVendor ? "Pagar depois e continuar no plano Start" : "Pagar depois e continuar no plano Básico"}
+          Pagar depois e começar o teste grátis
         </button>
       </div>
     </section>

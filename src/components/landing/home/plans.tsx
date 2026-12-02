@@ -1,29 +1,31 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import type { Catalogo } from "@/lib/pagamento/catalog";
-import { ROTULO_DA_TAXA_DO_PRESENTE } from "@/lib/pagamento/gift-fee";
-import { notaDoPrecoDoCasal, rotuloDoPlano, type ChaveDoPlanoDoCasal } from "@/lib/pagamento/plan-copy";
+import { notaDoPrecoDoCasal, rotuloDoPlano } from "@/lib/pagamento/plan-copy";
 import { Aparicao } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 import { centavosDoPontoDeEquilibrio, separarPreco } from "./home-money";
 import { formatarReais } from "@/lib/formatacao/dinheiro";
 import { LinkEmFormaDeBotao, CabecalhoDaSecao } from "./home-ui";
+import { FaixaDeFundadores } from "@/components/planos/preco-de-fundador";
+import { precoDeFundadorSeAberto } from "@/lib/pagamento/fundadores";
 
-const CHAVES_DOS_PLANOS: ChaveDoPlanoDoCasal[] = ["basic", "classic", "vip"];
+type ChaveDoPlanoPago = "classic" | "vip";
+const CHAVES_DOS_PLANOS: ChaveDoPlanoPago[] = ["classic", "vip"];
 
-const destaqueDoPlano = (key: ChaveDoPlanoDoCasal, classic: string) =>
+const destaqueDoPlano = (key: ChaveDoPlanoPago, classic: string) =>
   ({
-    basic: <>Taxa de {ROTULO_DA_TAXA_DO_PRESENTE} por presente.</>,
     classic: <>Pix sem taxa até R$ 10 mil.</>,
     vip: <>Tudo do {classic}.</>,
   })[key];
 
-function CartaoDoPlano({ catalog, chave, indice, classic }: { catalog: Catalogo; chave: ChaveDoPlanoDoCasal; indice: number; classic: string }) {
+function CartaoDoPlano({ catalog, chave, indice, classic }: { catalog: Catalogo; chave: ChaveDoPlanoPago; indice: number; classic: string }) {
   const plan = catalog.plans[chave];
   const label = rotuloDoPlano(plan.name);
-  const { reais, centavos } = separarPreco(plan.price);
+  const fundador = precoDeFundadorSeAberto(chave, plan.price, catalog.fundadores);
+  const { reais, centavos } = separarPreco(fundador ?? plan.price);
   const rec = chave === "classic";
-  const features = chave === "basic" ? plan.features.filter((f) => !/^Taxa de /.test(f)) : plan.features;
+  const features = plan.features;
   return (
     <Aparicao as="article" delay={indice * 100} className={cn("lp-plano", rec && "lp-rec")} aria-labelledby={`lp-p-${chave}`}>
       <div className="lp-plano-cab">
@@ -31,13 +33,20 @@ function CartaoDoPlano({ catalog, chave, indice, classic }: { catalog: Catalogo;
         {rec ? <span className="lp-chip lp-chip-ameixa">Recomendado</span> : null}
       </div>
       <div>
+        {fundador !== null ? (
+          <p className="lp-de">
+            <span className="sr-only">Preço de tabela: </span>
+            <s>{formatarReais(plan.price)}</s>
+          </p>
+        ) : null}
         <p className="lp-preco">
           <span className="lp-rs">R$</span>
           {reais}
           <span className="lp-cent">,{centavos}</span>
         </p>
         <p className="lp-cond">
-          {chave === "basic" ? "Sem mensalidade" : notaDoPrecoDoCasal(chave).replace(/^./, (c) => c.toUpperCase())}. <b>{destaqueDoPlano(chave, classic)}</b>
+          {notaDoPrecoDoCasal(chave).replace(/^./, (c) => c.toUpperCase())}
+          {fundador !== null ? " · preço de fundador" : ""}. <b>{destaqueDoPlano(chave, classic)}</b>
         </p>
       </div>
       <ul>
@@ -48,8 +57,8 @@ function CartaoDoPlano({ catalog, chave, indice, classic }: { catalog: Catalogo;
           </li>
         ))}
       </ul>
-      <LinkEmFormaDeBotao href={`/cadastro?plano=${chave}`} tone={rec ? "ameixa" : "branco"}>
-        {chave === "basic" ? "Criar conta grátis" : `Escolher ${label}`}
+      <LinkEmFormaDeBotao href="/cadastro?tipo=casal&plano=basic" tone={rec ? "ameixa" : "branco"}>
+        Começar 14 dias grátis
       </LinkEmFormaDeBotao>
     </Aparicao>
   );
@@ -62,7 +71,8 @@ export function SecaoDePlanos({ catalog }: { catalog: Catalogo }) {
 
   return (
     <section className="lp-sec lp-dentro" id="planos" aria-labelledby="lp-t-planos">
-      <CabecalhoDaSecao id="lp-t-planos" chip="Planos" title="Comecem grátis." accent="Paguem uma vez, se quiserem." />
+      <CabecalhoDaSecao id="lp-t-planos" chip="Planos" title="Testem 14 dias grátis." accent="Depois, paguem uma vez." />
+      <FaixaDeFundadores fundadores={catalog.fundadores} className="mx-auto" />
       <div className="lp-planos">
         {CHAVES_DOS_PLANOS.map((key, idx) => (
           <CartaoDoPlano key={key} catalog={catalog} chave={key} indice={idx} classic={classic} />

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Aparicao } from "@/components/motion/reveal";
 import { obterContextoDaPaginaDoFornecedor } from "@/lib/security/vendor-guard";
-import { obterCatalogo } from "@/lib/pagamento/catalog-server";
+import { obterCatalogoComFundadores } from "@/lib/pagamento/catalog-server";
 import { AvisoDeRenovacao, CartaoDoPlanoAtual } from "./_plano/aviso-de-renovacao";
 import { carregarPagamentosEPedidos, situacaoDoPlano } from "./_plano/dados";
 import { HistoricoDePagamentos } from "./_plano/historico-de-pagamentos";
@@ -15,7 +15,7 @@ export default async function PlanoPage() {
 
   // Página dinâmica (sessão): a data de agora é lida a cada requisição.
   const now = new Date();
-  const [catalog, [payments, monthLeads]] = await Promise.all([obterCatalogo(), carregarPagamentosEPedidos(session.userId, vendor.id, now)]);
+  const [catalog, [payments, monthLeads]] = await Promise.all([obterCatalogoComFundadores(), carregarPagamentosEPedidos(session.userId, vendor.id, now)]);
   const plano = situacaoDoPlano(vendor, catalog, monthLeads, now);
   const avisarRenovacao = plano.daysLeft !== null && plano.daysLeft <= 7 && plano.expiresAt;
 

@@ -16,7 +16,7 @@ export default async function PlanoPage() {
   // O cabeçalho sai logo; planos, taxas e recibos (várias consultas) entram quando ficam prontos.
   return (
     <div className="flex flex-col gap-7">
-      <CabecalhoDaPagina eyebrow="Conta" title="Plano e pagamentos" description="O plano vale para o casamento inteiro. Pagamento único, sem mensalidade." />
+      <CabecalhoDaPagina eyebrow="Conta" title="Plano e pagamentos" description="O plano vale para o casamento inteiro. Pagamento único, sem mensalidade, depois do teste grátis de 14 dias." />
       <Suspense
         fallback={
           <RegiaoDeCarregamento label="o plano e os pagamentos" className="flex flex-col gap-7">

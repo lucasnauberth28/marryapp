@@ -1,9 +1,13 @@
 import { PaymentStatus } from "@prisma/client";
 import { ehChaveDePlano } from "@/lib/pagamento/plans";
-import { obterCatalogo } from "@/lib/pagamento/catalog-server";
+import { obterCatalogoComFundadores } from "@/lib/pagamento/catalog-server";
 import { ID_DO_SUPER_ADMIN } from "@/lib/security/auth-guard";
 import { opcaoDePlano, nomeCurtoDoPlano, type OpcaoDePlano } from "@/app/login/auth-config";
-import { AvisoDePixEmConferencia, CartoesDoPlano } from "./cartoes-do-plano";
+import { FaixaDeFundadores } from "@/components/planos/preco-de-fundador";
+import { obterSituacaoDoTesteDoCasamento } from "@/lib/casamento/teste-do-casamento";
+import { obterPlanoDoCasamento } from "@/lib/casamento/wedding-plan";
+import type { SituacaoDoTeste } from "@/lib/pagamento/teste-gratis";
+import { AvisoDePixEmConferencia, CartoesDoPlano, FaixaDoTeste } from "./cartoes-do-plano";
 import { carregarDadosDoPlano } from "./dados-do-plano";
 import { Recibos } from "./recibos";
 import { SecaoDeUpgrade } from "./upgrade/secao-de-upgrade";
@@ -14,8 +18,9 @@ const CHAVES_DE_UPGRADE = ["classic", "vip"] as const;
 
 export async function CorpoDoPlano({ userId, weddingId }: { userId: string; weddingId: string }) {
   const isSuperAdmin = userId === ID_DO_SUPER_ADMIN;
-  const catalog = await obterCatalogo();
-  const { subscriptions, pendingStatic, gifts } = await carregarDadosDoPlano(weddingId, isSuperAdmin, new Date());
+  const catalog = await obterCatalogoComFundadores();
+  const [{ subscriptions, pendingStatic, gifts }, plano] = await Promise.all([carregarDadosDoPlano(weddingId, isSuperAdmin, new Date()), obterPlanoDoCasamento(weddingId)]);
+  const teste: SituacaoDoTeste = isSuperAdmin ? { estado: "pago" } : await obterSituacaoDoTesteDoCasamento(weddingId, plano.trialEndsAt ? plano.trialEndsAt.getTime() : null);
   const nomeDoPlano = (p: { planId: string; planName: string }) => (ehChaveDePlano(p.planId) ? opcaoDePlano(p.planId, catalog).name : nomeCurtoDoPlano(p.planName));
 
   const current = subscriptions.find((s) => s.status === PaymentStatus.APPROVED) ?? null;
@@ -25,7 +30,9 @@ export async function CorpoDoPlano({ userId, weddingId }: { userId: string; wedd
 
   return (
     <>
-      <CartoesDoPlano nome={current ? nomeDoPlano(current) : "Básico"} pago={current} giftCount={gifts._count._all} feeTotal={gifts._sum.fee ?? 0} />
+      <FaixaDoTeste situacao={teste} />
+      <FaixaDeFundadores fundadores={catalog.fundadores} className="self-start" />
+      <CartoesDoPlano nome={current ? nomeDoPlano(current) : "Teste grátis"} pago={current} giftCount={gifts._count._all} feeTotal={gifts._sum.fee ?? 0} />
       {awaitingReview ? <AvisoDePixEmConferencia amount={awaitingReview.amount} nomeDoPlano={nomeDoPlano(awaitingReview)} createdAt={awaitingReview.createdAt} /> : null}
       <section aria-labelledby="upgrade-titulo" className="flex flex-col gap-4">
         <h2 id="upgrade-titulo" className="text-xl font-semibold text-tinta">

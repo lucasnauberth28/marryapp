@@ -12,7 +12,7 @@ import { FaixaDeFuncoes, Passos } from "@/components/landing/home/intro";
 import { SecaoDePlanos } from "@/components/landing/home/plans";
 import { SecaoDeConvidados, SecaoDoPainel, SecaoDoSite } from "@/components/landing/home/product";
 import { RolagemSuave } from "@/components/motion/smooth-scroll";
-import { obterCatalogo } from "@/lib/pagamento/catalog-server";
+import { obterCatalogoComFundadores } from "@/lib/pagamento/catalog-server";
 import { compartilhamentoDaMarca } from "@/lib/brand-meta";
 import { rotuloDoPlano } from "@/lib/pagamento/plan-copy";
 import "@/components/landing/home/home.css";
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const catalog = await obterCatalogo();
+  const catalog = await obterCatalogoComFundadores();
   const classic = rotuloDoPlano(catalog.plans.classic.name);
   const vip = rotuloDoPlano(catalog.plans.vip.name);
   return (

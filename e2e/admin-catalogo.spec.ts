@@ -8,6 +8,9 @@ async function salvarPreco(page: Page, chave: string, preco: string, motivo: str
   await page.goto(`/admin/planos/catalogo?editar=${chave}`);
   await page.getByLabel("Preço (R$)").fill(preco);
   await page.getByLabel("Motivo da mudança").fill(motivo);
+  // Mudança grande (mais de 30%) pede um aceite a mais
+  const confirmar = page.getByLabel(/^Confirmo a mudança/);
+  if (await confirmar.count()) await confirmar.check();
   await page.getByRole("button", { name: "Salvar preço" }).click();
   await expect(page.getByText(/Preço salvo/)).toBeVisible();
 }
@@ -37,20 +40,20 @@ test("administração muda o preço do Pro: a compra nova usa o valor novo e a a
   await entrarComoAdmin(painel, senha);
 
   try {
-    // Compra antiga, pelo preço do código (R$ 99,00)
+    // Compra antiga: o preço de fundador do código (R$ 99,00, tabela R$ 119,00)
     const antigo = `Antiga ${Date.now()}`; // nome da pessoa (a lista mostra o nome da conta)
     await cadastrarFornecedor(page, emailUnico("forn-antigo"), antigo, "Buffet Preco Antigo");
     await page.goto("/fornecedor/plano");
     await page.getByRole("button", { name: /Assinar o Pro com Pix/ }).click();
     await expect(page.getByRole("img", { name: "QR Code do Pix" })).toBeVisible();
 
-    await salvarPreco(painel, "plan:pro", "129,00", "Teste automático de preço");
+    await salvarPreco(painel, "plan:pro", "79,00", "Teste automático de preço");
 
     // A página pública já mostra o preço novo
     await painel.goto("/planos");
-    await expect(painel.getByText("R$ 129").first()).toBeVisible();
+    await expect(painel.getByText("R$ 79").first()).toBeVisible();
 
-    // Compra nova, depois da mudança: o servidor cobra R$ 129,00
+    // Compra nova, depois da mudança: o servidor cobra R$ 79,00 (abaixo do preço de fundador, sem desconto)
     const novo = await novoContexto(browser);
     const paginaNova = await novo.newPage();
     const nomeNovo = `Novo ${Date.now()}`;
@@ -61,7 +64,7 @@ test("administração muda o preço do Pro: a compra nova usa o valor novo e a a
     await novo.close();
 
     await abrirPagamento(painel, nomeNovo);
-    await expect(painel.getByRole("complementary").getByText("R$ 129,00", { exact: true })).toBeVisible();
+    await expect(painel.getByRole("complementary").getByText("R$ 79,00", { exact: true })).toBeVisible();
 
     // A cobrança antiga continua em R$ 99,00
     await abrirPagamento(painel, antigo);
@@ -72,9 +75,9 @@ test("administração muda o preço do Pro: a compra nova usa o valor novo e a a
     await expect(painel.getByText("Motivo: Teste automático de preço").first()).toBeVisible();
   } finally {
     // Devolve ao preço do código (a linha do catálogo some)
-    await salvarPreco(painel, "plan:pro", "99,00", "Voltando ao preço original após o teste");
+    await salvarPreco(painel, "plan:pro", "119,00", "Voltando ao preço original após o teste");
     await painel.goto("/planos");
-    await expect(painel.getByText("R$ 99").first()).toBeVisible();
+    await expect(painel.getByText("R$ 119").first()).toBeVisible();
     await admin.close();
   }
 });
@@ -86,7 +89,7 @@ test("plano gratuito não vira pago e preço inválido é recusado", async ({ br
   const painel = await admin.newPage();
   await entrarComoAdmin(painel, senha);
 
-  // Básico: o campo de preço fica travado
+  // Teste grátis: o campo de preço fica travado
   await painel.goto("/admin/planos/catalogo?editar=plan:basic");
   await expect(painel.getByLabel("Preço (R$)")).toBeDisabled();
 

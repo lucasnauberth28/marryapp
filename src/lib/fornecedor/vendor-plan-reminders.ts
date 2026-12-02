@@ -25,7 +25,7 @@ function textosDoLembrete(day: DiaDoLembreteDoPlano, planName: string, companyNa
     day === 1 ? `${relative}, ${formatarDataBrasiliaSemAno(expiresAt)}, às ${formatoDaHora.format(expiresAt)}` : `em ${formatarDataBrasiliaSemAno(expiresAt)}`;
   const daysLeft = Math.ceil((expiresAt.getTime() - now.getTime()) / (24 * 60 * 60 * 1000));
   const heading = day === 1 ? `Seu plano ${planName} vence ${relative}` : `Seu plano ${planName} vence em ${daysLeft} dias`;
-  const body = `O plano ${planName} de ${companyName} no Aceito vence ${when}. Depois disso o perfil volta ao Start, com até 3 pedidos por mês.`;
+  const body = `O plano ${planName} de ${companyName} no Aceito vence ${when}. Depois disso o perfil fica sem plano e os novos pedidos chegam bloqueados.`;
   const renew = "Renovar antes do vencimento soma 30 dias aos que ainda faltam, sem perder nada.";
   const whatsapp = `Oi! ${body}\n\n${renew}\n\nRenove pelo Pix aqui: ${link}`;
   const email = emailDaMarca({

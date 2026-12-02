@@ -643,6 +643,8 @@ model PartnerVendor {
   planTier         VendorPlanTier @default(FREE)
   planExpiresAt    DateTime? // planos pagos são mensais: depois disso volta ao FREE
   planReminderDays Int? // último aviso de vencimento enviado (7 ou 1 dia antes)
+  // Fim do teste grátis de 30 dias, que começa quando a curadoria aprova o perfil. Durante o teste vale o Pro.
+  trialEndsAt      DateTime?
   isVerified       Boolean        @default(false)
   rating           Float          @default(5.0)
   reviewCount      Int            @default(0)
@@ -785,28 +787,30 @@ enum DomainOrderStatus {
 }
 
 model Wedding {
-  id                 String    @id @default(uuid())
-  slug               String    @unique // endereço do site: /casamento/<slug>
-  coupleNames        String
-  weddingDate        DateTime?
-  city               String?
-  guestEstimate      String? // faixa informada no onboarding
-  themeColor         String    @default("#5E2B4E")
-  onboardedAt        DateTime?
+  id               String    @id @default(uuid())
+  slug             String    @unique // endereço do site: /casamento/<slug>
+  coupleNames      String
+  weddingDate      DateTime?
+  city             String?
+  guestEstimate    String? // faixa informada no onboarding
+  themeColor       String    @default("#5E2B4E")
+  onboardedAt      DateTime?
   // Domínio próprio já conectado e no ar (sem "www."): só depois de um pedido CONNECTED
-  customDomain       String?   @unique
+  customDomain     String?   @unique
   // Administração: suspenso tira o site do ar e deixa o painel só para leitura
-  suspendedAt        DateTime?
-  suspendedReason    String?   @db.Text
+  suspendedAt      DateTime?
+  suspendedReason  String?   @db.Text
   // "Marcar para acompanhar" na lista de casais
-  flaggedAt          DateTime?
+  flaggedAt        DateTime?
   // Última visita ao painel do casal (gravada no máximo a cada 30 min)
-  lastActiveAt       DateTime?
+  lastActiveAt     DateTime?
   // Mapa das mesas: o código do link somente leitura ("Ache a sua mesa") que o casal compartilha
   // (nulo = sem link). Quem tem o código só vê as mesas; quem altera é só o casal, pelo painel.
-  tablesShareToken   String?   @unique @map("tables3dShareToken")
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  tablesShareToken String?   @unique @map("tables3dShareToken")
+  // Fim do teste grátis de 14 dias (todo plano é pago; o teste nasce com o casamento). Sem plano pago depois disso, o painel fica só para escolher o plano.
+  trialEndsAt      DateTime? @default(dbgenerated("(now() + '14 days'::interval)"))
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   members          User[]
   domainOrders     DomainOrder[]

@@ -1,3 +1,4 @@
+import { PrecoDeTabelaRiscado } from "@/components/planos/preco-de-fundador";
 import { ArrowLeft, ArrowRight, Check, type Heart } from "lucide-react";
 import { estiloDoBotao } from "@/components/landing/styles";
 import { cn } from "@/lib/utils";
@@ -120,8 +121,9 @@ export function CartaoDePlano({ plan, selected, onSelect }: { plan: OpcaoDePlano
           <span className="block text-[15px] leading-[22px] text-tinta-suave">{plan.summary}</span>
         </span>
         <span className="shrink-0 text-right">
-          <span className="block font-num text-[28px] leading-8 text-tinta">{formatarPrecoDoPlano(plan.price)}</span>
-          <span className="block text-sm text-tinta-suave">{plan.period}</span>
+          {plan.precoDeFundador !== undefined ? <PrecoDeTabelaRiscado centavos={plan.price} className="block" /> : null}
+          <span className="block font-num text-[28px] leading-8 text-tinta">{formatarPrecoDoPlano(plan.precoDeFundador ?? plan.price)}</span>
+          <span className="block text-sm text-tinta-suave">{plan.precoDeFundador !== undefined ? `${plan.period} · fundador` : plan.period}</span>
         </span>
       </span>
       {/* Os itens do plano aparecem só no selecionado, para a lista caber na tela. */}

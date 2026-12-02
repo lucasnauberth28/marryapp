@@ -17,9 +17,9 @@ function PlanoEscolhido({ plan, aoTrocar }: { plan: OpcaoDePlano; aoTrocar: () =
   return (
     <div className="flex items-center justify-between gap-3 rounded-[12px] border border-linha bg-papel px-4 py-3">
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-tinta-suave">Plano escolhido</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-tinta-suave">{plan.price > 0 ? "Plano escolhido" : "Para começar"}</p>
         <p className="truncate font-semibold text-tinta">
-          {plan.name} · {formatarPrecoDoPlano(plan.price)}
+          {plan.name} · {formatarPrecoDoPlano(plan.precoDeFundador ?? plan.price)}
           {plan.price > 0 ? <span className="font-normal text-tinta-suave"> {plan.period}</span> : null}
         </p>
       </div>

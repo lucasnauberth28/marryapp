@@ -11,14 +11,14 @@ export type ChaveDoPlanoDoCasal = "basic" | "classic" | "vip";
 
 /** Resumo de uma linha e texto do botão de cada plano de casal. */
 export const TEXTOS_DO_PLANO_DO_CASAL: Record<ChaveDoPlanoDoCasal, { summary: string; cta: (label: string) => string }> = {
-  basic: { summary: "Para criar o site e acompanhar as confirmações de presença.", cta: () => "Criar conta grátis" },
+  basic: { summary: "14 dias com o essencial para organizar o casamento, sem cartão.", cta: () => "Começar teste grátis" },
   classic: { summary: "Para enviar convites pelo painel e registrar a entrada dos convidados.", cta: (label) => `Escolher ${label}` },
   vip: { summary: "Para ter um endereço personalizado e atendimento prioritário.", cta: (label) => `Escolher ${label}` },
 };
 
-/** Preço na linha do plano: "Sem mensalidade" no Básico, "pagamento único" nos pagos. */
+/** Preço na linha do plano: "14 dias grátis" no teste, "pagamento único" nos pagos. */
 export function notaDoPrecoDoCasal(key: ChaveDoPlanoDoCasal): string {
-  return key === "basic" ? "sem mensalidade" : "pagamento único";
+  return key === "basic" ? "14 dias grátis" : "pagamento único";
 }
 
 /** Resumo curto de cada plano na escolha do cadastro (inclui fornecedor). */
@@ -26,14 +26,14 @@ export const RESUMO_DO_CADASTRO: Record<ChaveDoPlano, string> = {
   basic: TEXTOS_DO_PLANO_DO_CASAL.basic.summary,
   classic: TEXTOS_DO_PLANO_DO_CASAL.classic.summary,
   vip: TEXTOS_DO_PLANO_DO_CASAL.vip.summary,
-  start: "Seu perfil na vitrine de fornecedores, após curadoria.",
+  start: "30 dias com tudo do Pro, a partir da aprovação do perfil.",
   pro: "Pedidos de orçamento ilimitados e botão de WhatsApp com o casal.",
   master: "Destaque nas buscas e painel de resultados.",
 };
 
 /** Condições dos presentes, na ordem em que aparecem em /planos e na pergunta sobre presentes. */
 export const CONDICOES_DO_PRESENTE = {
-  fee: `No Básico, o Aceito cobra ${ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido. No Classic e no VIP, os presentes por Pix não têm taxa até ${ROTULO_DO_TETO_DO_PIX_SEM_TAXA} somados; acima disso, ${ROTULO_DA_TAXA_ACIMA_DO_TETO} (o custo do Pix). No cartão vale ${ROTULO_DA_TAXA_DO_PRESENTE}.`,
+  fee: `Durante o teste grátis, e sem plano ativo, o Aceito cobra ${ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido. No Classic e no VIP, os presentes por Pix não têm taxa até ${ROTULO_DO_TETO_DO_PIX_SEM_TAXA} somados; acima disso, ${ROTULO_DA_TAXA_ACIMA_DO_TETO} (o custo do Pix). No cartão vale ${ROTULO_DA_TAXA_DO_PRESENTE}.`,
   pix: "No Pix, quem presenteia paga o valor do presente, sem acréscimo.",
   card: "No cartão, quem presenteia vê o valor com a tarifa do cartão antes de pagar e pode parcelar em até 12 vezes.",
 } as const;

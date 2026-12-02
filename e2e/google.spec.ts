@@ -16,8 +16,8 @@ async function logadoNoGoogle(context: BrowserContext, perfil: { email: string; 
 async function cadastrarCasalComGoogle(page: Page, context: BrowserContext, email: string) {
   await logadoNoGoogle(context, { email });
   await page.goto("/cadastro?tipo=casal");
-  await page.getByRole("radio", { name: /Básico/ }).click();
-  await page.getByRole("button", { name: /Continuar com o Básico/ }).click();
+  await page.getByRole("radio", { name: /Teste grátis/ }).click();
+  await page.getByRole("button", { name: /Continuar com o Teste grátis/ }).click();
   await page.getByRole("link", { name: "Criar conta com o Google" }).click();
 
   // Volta do Google já na etapa de dados, com o e-mail confirmado e sem pedir senha
@@ -139,8 +139,8 @@ test("fornecedor cria a conta com o Google e cai no painel dele", async ({ page,
   const email = emailUnico("fornecedor-google");
   await logadoNoGoogle(context, { email });
   await page.goto("/cadastro?tipo=fornecedor");
-  await page.getByRole("radio", { name: /Start/ }).click();
-  await page.getByRole("button", { name: /Continuar com o Start/ }).click();
+  await page.getByRole("radio", { name: /Teste grátis/ }).click();
+  await page.getByRole("button", { name: /Continuar com o Teste grátis/ }).click();
   await page.getByRole("link", { name: "Criar conta com o Google" }).click();
 
   await expect(page.getByText("Conta do Google confirmada")).toBeVisible();

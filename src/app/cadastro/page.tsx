@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ExperienciaDeAcesso } from "@/app/login/auth-experience";
 import type { TipoDeConta } from "@/app/login/auth-config";
 import { cookies } from "next/headers";
-import { obterCatalogo } from "@/lib/pagamento/catalog-server";
+import { obterCatalogoComFundadores } from "@/lib/pagamento/catalog-server";
 import { lerPerfilPendente } from "@/lib/google/cookies";
 import { mensagemDoErroDoGoogle } from "@/lib/google/mensagens";
 import { COOKIE_DO_PERFIL_PENDENTE, configuracaoAtualDoGoogle, segredoDoFluxoDoGoogle } from "@/lib/google/servidor";
@@ -39,7 +39,7 @@ export default async function CadastroPage({ searchParams }: { searchParams: Par
       initialMode="criar"
       initialType={isCustom ? "casal" : type}
       initialPlanId={plano === "custom" ? undefined : plano}
-      catalog={await obterCatalogo()}
+      catalog={await obterCatalogoComFundadores()}
       googleAtivo={configuracaoAtualDoGoogle() !== null}
       erroDoGoogle={mensagemDoErroDoGoogle(erro)}
       perfilDoGoogle={perfilDoGoogle}

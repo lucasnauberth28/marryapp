@@ -38,7 +38,7 @@ function AcoesDoCabecalho({ menuButton, open, aoAbrirMenu }: { menuButton: React
         Entrar
       </Link>
       <Link href="/cadastro?plano=basic" className={cn(estiloDoBotao.primary, "hidden md:inline-flex")}>
-        Criar conta grátis
+        Começar teste grátis
         <ArrowRight aria-hidden="true" className={estiloDoBotaoComSeta} />
       </Link>
       <button

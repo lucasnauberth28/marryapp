@@ -34,8 +34,8 @@ test("sem edições o catálogo é igual ao código", () => {
 test("o preço editado sobrepõe o do código, só no que foi editado", () => {
   const catalog = mesclarCatalogo([ov(chaveDoPlanoNoCatalogo("classic"), 15900), ov(chaveDoModuloNoCatalogo("qrcode"), 4500)]);
   assert.equal(catalog.plans.classic.price, 15900);
-  assert.equal(catalog.plans.vip.price, 29900, "o VIP não foi editado");
-  assert.equal(catalog.plans.pro.price, 9900);
+  assert.equal(catalog.plans.vip.price, 35900, "o VIP não foi editado");
+  assert.equal(catalog.plans.pro.price, 11900);
   assert.equal(catalog.modules.find((m) => m.id === "qrcode")?.price, 4500);
   assert.equal(catalog.modules.find((m) => m.id === "site")?.price, 4900);
 });
@@ -55,7 +55,7 @@ test("a mescla não altera o código nem uma mescla anterior", () => {
   const b = mesclarCatalogo([]);
   assert.equal(CONFIGURACAO_DOS_PLANOS.classic.price, before);
   assert.equal(a.plans.classic.price, 19900);
-  assert.equal(b.plans.classic.price, 14900);
+  assert.equal(b.plans.classic.price, 17900);
   assert.equal(MODULOS_DO_CASAL.find((m) => m.id === "site")?.price, 4900);
 });
 
@@ -72,10 +72,10 @@ test("linhas ruins nunca quebram nem mudam o preço", () => {
     ov(chaveDoPlanoNoCatalogo("basic"), 100),
     ov(chaveDoModuloNoCatalogo("tables"), -100),
   ]);
-  assert.equal(catalog.plans.classic.price, 14900);
-  assert.equal(catalog.plans.vip.price, 29900);
-  assert.equal(catalog.plans.pro.price, 9900);
-  assert.equal(catalog.plans.master.price, 24900);
+  assert.equal(catalog.plans.classic.price, 17900);
+  assert.equal(catalog.plans.vip.price, 35900);
+  assert.equal(catalog.plans.pro.price, 11900);
+  assert.equal(catalog.plans.master.price, 29900);
   assert.equal(catalog.plans.start.price, 0);
   assert.equal(catalog.plans.basic.price, 0);
   assert.equal(catalog.modules.find((m) => m.id === "tables")?.price, 3900);
@@ -109,12 +109,12 @@ test("preço de compra antiga é preservado: uma cobrança já feita não muda c
   // independentes, e quem já tem o valor gravado não depende da mescla.
   const before = resolverPlanoNoCatalogo(catalogoPadrao(), "classic")!.price;
   const charged = before; // gravado na assinatura
-  const after = resolverPlanoNoCatalogo(mesclarCatalogo([ov(chaveDoPlanoNoCatalogo("classic"), 17900)]), "classic")!.price;
-  assert.equal(charged, 14900);
-  assert.equal(after, 17900);
+  const after = resolverPlanoNoCatalogo(mesclarCatalogo([ov(chaveDoPlanoNoCatalogo("classic"), 19900)]), "classic")!.price;
+  assert.equal(charged, 17900);
+  assert.equal(after, 19900);
   assert.notEqual(charged, after);
   // voltar o preço ao do código também funciona (apagar a linha)
-  assert.equal(resolverPlanoNoCatalogo(mesclarCatalogo([]), "classic")!.price, 14900);
+  assert.equal(resolverPlanoNoCatalogo(mesclarCatalogo([]), "classic")!.price, 17900);
 });
 
 test("plano adaptado: soma dos módulos com os preços do catálogo", () => {

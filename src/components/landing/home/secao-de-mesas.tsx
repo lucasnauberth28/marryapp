@@ -67,7 +67,7 @@ export function SecaoDeMesas() {
         <LinkEmFormaDeBotao href="/cadastro" arrow>
           Montar as mesas
         </LinkEmFormaDeBotao>
-        <p className="lp-mudo lp-nota">Em todos os planos, inclusive o Básico. Mapa de exemplo, com convidados fictícios.</p>
+        <p className="lp-mudo lp-nota">Em todos os planos e no teste grátis. Mapa de exemplo, com convidados fictícios.</p>
       </Aparicao>
     </section>
   );

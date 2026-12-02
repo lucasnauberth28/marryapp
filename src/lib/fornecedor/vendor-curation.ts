@@ -2,6 +2,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 import { registrarAuditoria } from "@/lib/audit";
+import { fimDoTesteDoFornecedor } from "@/lib/pagamento/teste-gratis";
 
 /**
  * Regra única da curadoria de fornecedores: aprovar e recusar. Usada pela tela antiga (/curadoria, por permissão
@@ -17,9 +18,12 @@ function revalidarFornecedor(vendorId: string) {
 }
 
 export async function aprovarFornecedor(vendorId: string): Promise<void> {
+  const atual = await prisma.partnerVendor.findUnique({ where: { id: vendorId }, select: { planTier: true, trialEndsAt: true } });
+  // O teste grátis de 30 dias começa na aprovação, com o Pro, e só uma vez por perfil
+  const teste = atual && atual.planTier === "FREE" && !atual.trialEndsAt ? fimDoTesteDoFornecedor(new Date()) : null;
   await prisma.partnerVendor.update({
     where: { id: vendorId },
-    data: { curationStatus: "APPROVED", isVerified: true, curationNotes: "Aprovado pela curadoria Aceito." },
+    data: { curationStatus: "APPROVED", isVerified: true, curationNotes: "Aprovado pela curadoria Aceito.", ...(teste ? { planTier: "PRO", planExpiresAt: teste, trialEndsAt: teste } : {}) },
   });
   await registrarAuditoria({ action: "vendor.approve", targetType: "partner_vendor", targetId: vendorId });
   revalidarFornecedor(vendorId);

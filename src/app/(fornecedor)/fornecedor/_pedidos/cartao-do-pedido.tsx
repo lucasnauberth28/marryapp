@@ -8,7 +8,7 @@ import { EtiquetaDaSituacaoDoPedido } from "../../_components/status-chip";
 import { formatarDataDoCasamento, formatarTempoRelativo } from "../../_lib/datas-do-painel";
 import { linkDoWhatsapp } from "../../_lib/links-publicos";
 import { ehSituacaoDoPedido, type SituacaoDoPedido } from "../../_lib/pedidos";
-import { LINK_DO_PLANO, LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL } from "../../_lib/planos-do-fornecedor";
+import { LINK_DO_PLANO } from "../../_lib/planos-do-fornecedor";
 import { AcoesDoPedido } from "../lead-actions";
 import type { PedidoVisivel } from "./dados";
 import { ESTILO_DO_CARTAO } from "./estilos";
@@ -43,7 +43,7 @@ export function PedidoBloqueado({ lead, atraso }: { lead: PedidoVisivel; atraso:
               </span>
             ) : null}
           </p>
-          <p className="text-sm text-tinta-suave">Contato e mensagem do casal ficam ocultos: este pedido passou do limite de {LIMITE_MENSAL_DE_PEDIDOS_DO_PLANO_INICIAL} do Plano Start.</p>
+          <p className="text-sm text-tinta-suave">Contato e mensagem do casal ficam ocultos: este pedido chegou depois do fim do teste grátis.</p>
         </div>
         <div className="relative z-10 w-full sm:w-auto">
           <Link href={LINK_DO_PLANO} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-ameixa px-4 text-[15px] font-semibold text-on-ameixa transition-colors hover:bg-ameixa-hover sm:w-56">

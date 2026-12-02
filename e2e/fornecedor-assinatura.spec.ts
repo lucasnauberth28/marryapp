@@ -4,18 +4,18 @@ test("fornecedor gera Pix do plano Pro e o admin confirma na mão: o plano fica 
   const adminSenha = process.env.ADMIN_PASSWORD;
   if (!adminSenha) throw new Error("Defina ADMIN_PASSWORD (a mesma do servidor) para o teste entrar como admin.");
 
-  // Fornecedor novo (Start) pede o plano Pro por Pix
+  // Fornecedor novo (teste grátis) pede o plano Pro por Pix
   const nome = `Carla ${Date.now()}`;
   await cadastrarFornecedor(page, emailUnico("fornecedor"), nome, "Buffet E2E");
   await page.goto("/fornecedor/plano");
-  await expect(page.getByText("Gratuito")).toBeVisible();
+  await expect(page.getByText("Teste grátis").first()).toBeVisible();
   await page.getByRole("button", { name: /Assinar o Pro com Pix/ }).click();
   await expect(page.getByRole("img", { name: "QR Code do Pix" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Copiar código Pix" })).toBeVisible();
 
-  // Sem confirmação, o plano continua Start
+  // Sem confirmação, o plano continua sem pagamento
   await page.goto("/fornecedor/plano");
-  await expect(page.getByText("Gratuito")).toBeVisible();
+  await expect(page.getByText("Teste grátis").first()).toBeVisible();
 
   // O admin confere o Pix no extrato e confirma
   const admin = await novoContexto(browser);

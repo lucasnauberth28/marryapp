@@ -49,7 +49,7 @@ export default async function PedidosPage({ searchParams }: { searchParams: Prom
     <div className="flex flex-col gap-6">
       <CabecalhoDosPedidos perfilPublico={perfilPublico} />
       {vendor.curationStatus !== "APPROVED" ? <AvisoDoPerfilEmAnalise rejeitado={vendor.curationStatus === "REJECTED"} /> : null}
-      {isFree ? <AvisoDoPlanoInicial monthLocked={d.monthLocked} monthCount={d.monthCount} /> : null}
+      {isFree ? <AvisoDoPlanoInicial monthLocked={d.monthLocked} monthCount={d.monthCount} aguardandoAprovacao={!vendor.trialEndsAt} /> : null}
       <IndicadoresDoFornecedor monthCount={d.monthCount} totalCount={d.totalCount} newCount={d.newCount} closedCount={d.closedCount} views30={d.views30} temPerfilPublico={perfilPublico !== null} />
       <Aparicao variant="up" delay={120} className={cn(!isMaster && "max-md:order-last")}>
         {isMaster ? <CartaoDeResultados days={d.dailyViews} leads={d.windowLeads} /> : <ChamadaDosResultados />}

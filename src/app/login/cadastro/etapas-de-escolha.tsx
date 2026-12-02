@@ -31,8 +31,8 @@ export function EtapaDoPlano({ titulo, isVendor, plans, plan, aoEscolher, aoVolt
     <section aria-labelledby="cadastro-titulo" className="step-in flex flex-col gap-6">
       <Titulo
         ref={titulo}
-        title={isVendor ? "Escolha seu plano" : "Escolham o plano para começar."}
-        text={isVendor ? "O Start é gratuito. Você pode mudar de plano depois." : "O Básico permite começar sem mensalidade. Comparem os recursos e as taxas antes de continuar."}
+        title={isVendor ? "Como você quer começar?" : "Como vocês querem começar?"}
+        text={isVendor ? "Teste 30 dias grátis, sem cartão, a partir da aprovação do perfil. Ou assine já o plano que quiser." : "Testem 14 dias grátis, sem cartão. Ou escolham já o plano que quiserem. O plano de fundador vale até acabarem as vagas."}
       />
       <div role="radiogroup" aria-label="Planos" className="flex flex-col gap-3">
         {plans.map((p) => (
