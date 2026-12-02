@@ -1,9 +1,9 @@
-import { ROTULO_DA_TAXA_ACIMA_DO_TETO, ROTULO_DA_TAXA_DO_PRESENTE, ROTULO_DO_TETO_DO_PIX_SEM_TAXA, type PlanoDaTaxaDoPresente } from "@/lib/pagamento/gift-fee";
+import { ROTULO_DA_TAXA_ACIMA_DO_TETO, ROTULO_DA_TAXA_DO_PRESENTE, rotuloDoTetoDoPixSemTaxa, type PlanoDaTaxaDoPresente } from "@/lib/pagamento/gift-fee";
 
 /** Em que a taxa se aplica no plano, em uma frase. */
 export function notaDaTaxa(plan: PlanoDaTaxaDoPresente): string {
   if (plan === "basic") return `${ROTULO_DA_TAXA_DO_PRESENTE} por presente por Pix, no teste grátis`;
-  return `Sem taxa do Aceito no Pix até ${ROTULO_DO_TETO_DO_PIX_SEM_TAXA} no plano ${plan === "vip" ? "VIP" : "Classic"} (acima, ${ROTULO_DA_TAXA_ACIMA_DO_TETO}); no cartão, quem presenteia paga a tarifa`;
+  return `Sem taxa do Aceito no Pix até ${rotuloDoTetoDoPixSemTaxa(plan)} no plano ${plan === "vip" ? "VIP" : "Classic"} (acima, ${ROTULO_DA_TAXA_ACIMA_DO_TETO}); no cartão, quem presenteia paga a tarifa`;
 }
 
 /** Linhas do extrato (a mesma conta para o extrato de verdade e para o exemplo). */

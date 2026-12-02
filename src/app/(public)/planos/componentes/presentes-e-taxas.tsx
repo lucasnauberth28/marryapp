@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { obterCatalogo } from "@/lib/pagamento/catalog-server";
 import { estiloDoContainerDaLanding, estiloDoSobretituloDaLanding } from "@/components/landing/styles";
-import { ROTULO_DA_TAXA_ACIMA_DO_TETO, ROTULO_DA_TAXA_DO_PRESENTE, ROTULO_DO_TETO_DO_PIX_SEM_TAXA } from "@/lib/pagamento/gift-fee";
+import { ROTULO_DA_TAXA_ACIMA_DO_TETO, ROTULO_DA_TAXA_DO_PRESENTE, ROTULO_DO_TETO_DO_PIX_SEM_TAXA, ROTULO_DO_TETO_DO_PIX_SEM_TAXA_DO_VIP } from "@/lib/pagamento/gift-fee";
 import { CONDICOES_DO_PRESENTE, rotuloDoPlano } from "@/lib/pagamento/plan-copy";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,8 @@ export function SecaoDeTaxasDosPresentes({ catalog }: { catalog: Awaited<ReturnT
         </div>
         <dl className="divide-y divide-linha border-y border-linha text-base leading-6">
           <LinhaDeCondicao rotulo="Teste grátis e sem plano ativo">{ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido por Pix. No cartão, quem presenteia paga a tarifa do cartão.</LinhaDeCondicao>
-          <LinhaDeCondicao rotulo={`${rotuloDoPlano(catalog.plans.classic.name)} e ${rotuloDoPlano(catalog.plans.vip.name)}`}>Sem taxa do Aceito no Pix até {ROTULO_DO_TETO_DO_PIX_SEM_TAXA} somados; acima disso, {ROTULO_DA_TAXA_ACIMA_DO_TETO}, só o custo do Pix. No cartão, o Aceito não cobra a mais: quem presenteia paga a tarifa do cartão.</LinhaDeCondicao>
+          <LinhaDeCondicao rotulo={rotuloDoPlano(catalog.plans.classic.name)}>Sem taxa do Aceito no Pix até {ROTULO_DO_TETO_DO_PIX_SEM_TAXA} somados; acima disso, {ROTULO_DA_TAXA_ACIMA_DO_TETO}, só o custo do Pix. No cartão, o Aceito não cobra a mais: quem presenteia paga a tarifa do cartão.</LinhaDeCondicao>
+          <LinhaDeCondicao rotulo={rotuloDoPlano(catalog.plans.vip.name)}>Sem taxa do Aceito no Pix até {ROTULO_DO_TETO_DO_PIX_SEM_TAXA_DO_VIP} somados; acima disso, {ROTULO_DA_TAXA_ACIMA_DO_TETO}. No cartão, igual ao Classic.</LinhaDeCondicao>
           <LinhaDeCondicao rotulo="Pix">{CONDICOES_DO_PRESENTE.pix}</LinhaDeCondicao>
           <LinhaDeCondicao rotulo="Cartão">{CONDICOES_DO_PRESENTE.card}</LinhaDeCondicao>
           <LinhaDeCondicao rotulo="Recebimento">

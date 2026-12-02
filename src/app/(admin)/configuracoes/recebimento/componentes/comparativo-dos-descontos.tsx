@@ -87,7 +87,7 @@ export function ComparativoDosDescontos({ plano, tarifaDoCartaoPercentual, desta
           </p>
         </>
       )}
-      <p className="text-sm leading-5 text-tinta-suave">Estimativa com as regras do plano de hoje. O Pix sem taxa do Aceito vale até R$ 10 mil em presentes; acima disso, 0,99%.</p>
+      <p className="text-sm leading-5 text-tinta-suave">Estimativa com as regras do plano de hoje. O Pix sem taxa do Aceito vale até R$ 10 mil em presentes no Classic e R$ 25 mil no VIP; acima disso, 0,99%.</p>
     </div>
   );
 }

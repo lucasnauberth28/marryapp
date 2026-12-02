@@ -23,7 +23,7 @@ export const secoesDeResponsabilidades: SecaoLegal[] = [
           </li>
           <li>
             Taxa do Aceito sobre cada presente: no teste grátis e sem plano ativo, {ROTULO_DA_TAXA_DO_PRESENTE} nos presentes por Pix; nos planos
-            Classic e VIP, nenhuma taxa nos presentes por Pix até R$ 10 mil somados e 0,99% acima disso. No cartão, quem presenteia paga a tarifa
+            Classic, nenhuma taxa nos presentes por Pix até R$ 10 mil somados e, no VIP, até R$ 25 mil; acima disso, 0,99%. No cartão, quem presenteia paga a tarifa
             do cartão e o Aceito não cobra a mais. Os valores ficam na página de planos.
           </li>
           <li>

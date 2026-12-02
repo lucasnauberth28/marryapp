@@ -2,6 +2,7 @@ import "server-only";
 import { PaymentStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { obterPlanoDoCasamento } from "@/lib/casamento/wedding-plan";
+import { taxaDoAceitoNoPix } from "@/lib/pagamento/descontos-do-presente";
 import { calcularValoresDoPresente, type FormaDaTaxaDoPresente } from "@/lib/pagamento/gift-fee";
 import { planoDaTaxaDoPresentePara } from "@/lib/repasse/payout-balance";
 import { criarPagamentoNaContaDoCasal, liberacaoDoPagamento, obterCredenciaisDoCasal, type PagamentoDoCasal } from "./mp-conexao-server";
@@ -11,9 +12,11 @@ import { criarPagamentoNaContaDoCasal, liberacaoDoPagamento, obterCredenciaisDoC
 
 /** Quanto o Aceito retém deste presente, pelas mesmas regras do plano (Pix sem taxa até o teto, 3,99% no cartão e no teste). */
 export async function taxaDoAceitoNoPresente(weddingId: string, amountCents: number, forma: FormaDaTaxaDoPresente): Promise<number> {
-  const plano = await obterPlanoDoCasamento(weddingId);
+  const doCasal = await obterPlanoDoCasamento(weddingId);
+  const plano = planoDaTaxaDoPresentePara(doCasal.planId, doCasal.modules);
   const pixUsado = forma === "PIX" ? await somaDoPixAprovado(weddingId) : 0;
-  return calcularValoresDoPresente(amountCents, planoDaTaxaDoPresentePara(plano.planId, plano.modules), forma, pixUsado).feeCents;
+  // Aqui o casal está com a conta do Mercado Pago conectada: no teste grátis o Aceito abate a tarifa que o Mercado Pago já cobra dele
+  return forma === "PIX" ? taxaDoAceitoNoPix(amountCents, plano, "CONTA_MERCADO_PAGO", pixUsado) : calcularValoresDoPresente(amountCents, plano, forma, pixUsado).feeCents;
 }
 
 async function somaDoPixAprovado(weddingId: string): Promise<number> {

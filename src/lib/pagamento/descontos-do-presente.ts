@@ -35,6 +35,16 @@ export function tarifaDoCartaoSobre(presenteCents: number, percentual: number, f
   return Math.round((presenteCents + fixoCents) / (1 - percentual / 100)) - presenteCents;
 }
 
+/**
+ * Taxa do Aceito num Pix. No teste grátis (3,99%) com a conta do Mercado Pago conectada, o Aceito abate a tarifa que o Mercado Pago
+ * já cobra do casal (0,99%), e o total fica o mesmo da chave Pix. Nos planos pagos a taxa é zero até o teto, então não há o que abater.
+ */
+export function taxaDoAceitoNoPix(presenteCents: number, plano: PlanoDaTaxaDoPresente, jeito: JeitoDeReceber, pixJaRecebidoCents = 0): number {
+  const taxa = calcularValoresDoPresente(presenteCents, plano, "PIX", pixJaRecebidoCents).feeCents;
+  if (plano !== "basic" || jeito !== "CONTA_MERCADO_PAGO") return taxa;
+  return Math.max(0, taxa - emCentavos(presenteCents, TARIFA_DO_PIX_DO_MERCADO_PAGO_EM_PONTOS_BASE));
+}
+
 export function simularDescontosDoPresente(params: {
   presenteCents: number;
   plano: PlanoDaTaxaDoPresente;
@@ -48,11 +58,10 @@ export function simularDescontosDoPresente(params: {
   const presente = Number.isFinite(params.presenteCents) ? Math.max(0, Math.round(params.presenteCents)) : 0;
   const { jeito, forma } = params;
   const pix = forma === "PIX";
-  // Pix: a taxa do plano. Cartão: o convidado paga a tarifa do cartão e o Aceito não cobra mais nada.
-  const taxaDoAceito = pix ? calcularValoresDoPresente(presente, params.plano, "PIX", params.pixJaRecebidoCents ?? 0).feeCents : 0;
   const tarifaDoCartao = pix ? 0 : tarifaDoCartaoSobre(presente, params.tarifaDoCartaoPercentual ?? 4.99);
   // Na conta do casal o Mercado Pago desconta a tarifa do Pix dela; na chave, o Aceito paga essa tarifa (já está dentro da taxa dele ou do limite do plano).
   const tarifaDoMp = pix && jeito === "CONTA_MERCADO_PAGO" ? emCentavos(presente, TARIFA_DO_PIX_DO_MERCADO_PAGO_EM_PONTOS_BASE) : 0;
+  const taxaDoAceito = pix ? taxaDoAceitoNoPix(presente, params.plano, jeito, params.pixJaRecebidoCents ?? 0) : 0;
   return {
     jeito,
     forma,

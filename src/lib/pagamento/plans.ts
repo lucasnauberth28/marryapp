@@ -2,7 +2,7 @@
  * Catálogo de planos. Fonte única de preço: o servidor sempre recalcula o valor a partir daqui,
  * nunca confiando no valor enviado pelo navegador.
  */
-import { ROTULO_DA_TAXA_ACIMA_DO_TETO, ROTULO_DA_TAXA_DO_PRESENTE, ROTULO_DO_TETO_DO_PIX_SEM_TAXA } from "./gift-fee.ts";
+import { ROTULO_DA_TAXA_ACIMA_DO_TETO, ROTULO_DA_TAXA_DO_PRESENTE, ROTULO_DO_TETO_DO_PIX_SEM_TAXA, ROTULO_DO_TETO_DO_PIX_SEM_TAXA_DO_VIP } from "./gift-fee.ts";
 import { calcularPrecoDoPlanoPersonalizado, pisosDosPlanosProntos } from "./pricing-modules.ts";
 
 export const CONFIGURACAO_DOS_PLANOS = {
@@ -43,6 +43,7 @@ export const CONFIGURACAO_DOS_PLANOS = {
     badge: "Endereço próprio",
     features: [
       "Todos os recursos do Classic",
+      `Sem taxa do Aceito nos presentes por Pix até ${ROTULO_DO_TETO_DO_PIX_SEM_TAXA_DO_VIP} (acima disso, ${ROTULO_DA_TAXA_ACIMA_DO_TETO})`,
       "Endereço personalizado (.com.br): primeiro ano incluído, renovações por conta de vocês",
       "Atendimento prioritário pelo WhatsApp",
     ],

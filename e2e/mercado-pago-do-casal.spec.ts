@@ -14,12 +14,12 @@ test("o casal conecta o Mercado Pago e o Pix do presente sai na conta dele, com 
   await page.goto("/configuracoes/recebimento");
   await page.getByRole("button", { name: "Agora não" }).click({ timeout: 5000 }).catch(() => {});
   await expect(page.getByText("Conectar a conta do Mercado Pago")).toBeVisible();
-  // Antes de conectar: o aviso mostra o que muda (teste grátis: 3,99% do Aceito; na conta do Mercado Pago soma 0,99% de tarifa)
+  // Antes de conectar: o aviso mostra o que muda (teste grátis: o Aceito abate a tarifa do Mercado Pago e o casal recebe o mesmo)
   await page.getByRole("button", { name: "Conectar minha conta" }).click();
   const aviso = page.getByRole("dialog", { name: "Antes de conectar a conta" });
   await expect(aviso.getByRole("region", { name: "Chave Pix" })).toContainText("R$ 96,01");
-  await expect(aviso.getByRole("region", { name: "Conta do Mercado Pago" })).toContainText("R$ 95,02");
-  await expect(aviso.getByRole("status")).toContainText("R$ 0,99 a menos");
+  await expect(aviso.getByRole("region", { name: "Conta do Mercado Pago" })).toContainText("R$ 96,01");
+  await expect(aviso.getByRole("status")).toContainText("mesmo valor");
   await aviso.getByRole("link", { name: "Continuar para o Mercado Pago" }).click();
   await page.waitForURL(/mp=ok/);
   await expect(page.getByText("Conta conectada", { exact: false }).first()).toBeVisible();
@@ -44,16 +44,16 @@ test("o casal conecta o Mercado Pago e o Pix do presente sai na conta dele, com 
   await pagina.getByRole("button", { name: "Gerar Pix" }).click();
   await expect(pagina.getByRole("heading", { name: "Faça o Pix" })).toBeVisible();
 
-  // O pagamento foi criado com o token do casal e a taxa do Aceito (teste grátis: 3,99% de R$ 100,00 = R$ 3,99)
+  // O pagamento foi criado com o token do casal e a taxa do Aceito (teste grátis na conta conectada: 3,00% de R$ 100,00)
   // (a tela mostra o passo do Pix antes de o servidor terminar de gerar: espera o pagamento aparecer)
   await expect.poll(async () => (await (await request.get(`${MP}/mp/_ultimo`)).json()).corpo?.external_reference ?? null, { timeout: 15_000 }).not.toBeNull();
   const ultimo = await (await request.get(`${MP}/mp/_ultimo`)).json();
-  expect(ultimo.corpo.application_fee).toBeCloseTo(3.99, 2);
+  expect(ultimo.corpo.application_fee).toBeCloseTo(3.0, 2); // 3,99% menos os 0,99% que o Mercado Pago já cobra do casal
   expect(ultimo.corpo.transaction_amount).toBe(100);
   expect(ultimo.corpo.payment_method_id).toBe("pix");
 
   const [linha] = await noBanco((db) => db.query(`SELECT settlement, fee, "netAmount", amount, status FROM transactions WHERE "guestName" = $1`, [CONVIDADO]).then((r) => r.rows));
-  expect(linha).toMatchObject({ settlement: "CONNECTED", fee: 399, netAmount: 9601, amount: 10000, status: "PENDING" });
+  expect(linha).toMatchObject({ settlement: "CONNECTED", fee: 300, netAmount: 9700, amount: 10000, status: "PENDING" });
 
   // O Mercado Pago aprova: a tela do convidado confere e o presente fica pago, com a data de liberação do dinheiro
   await request.post(`${MP}/mp/_aprovar/${ultimo.id}`);
