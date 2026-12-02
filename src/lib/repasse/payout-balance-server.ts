@@ -12,7 +12,8 @@ export async function obterSaldoDeRepasse(weddingId: string): Promise<SaldoDeRep
   const [plan, rows] = await Promise.all([
     obterPlanoDoCasamento(weddingId),
     prisma.transaction.findMany({
-      where: { weddingId, status: { in: [PaymentStatus.APPROVED, PaymentStatus.PENDING] } },
+      // Só o que passou pela conta do Aceito: o presente pago na conta do casal já caiu nela e não tem o que repassar
+      where: { weddingId, settlement: "PLATFORM", status: { in: [PaymentStatus.APPROVED, PaymentStatus.PENDING] } },
       select: { amount: true, netAmount: true, fee: true, paymentMethod: true, status: true, createdAt: true },
     }),
   ]);

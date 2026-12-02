@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import type { RespostaDoRepasse } from "@/actions/payout-actions";
 import { ComoFunciona } from "./componentes/como-funciona";
+import { ContaMercadoPago } from "./componentes/conta-mercado-pago";
 import { DestinoCadastrado } from "./componentes/destino-cadastrado";
 import { FormularioDeRepasse } from "./componentes/formulario-de-repasse";
 import { SemDestinoParaCadastrar, SemDestinoSomenteLeitura } from "./componentes/sem-destino";
@@ -16,9 +17,11 @@ interface Propriedades {
   blockedReason: string | null;
   registrationAvailable: boolean;
   feeLabel: string;
+  /** Conexão com o Mercado Pago: null = não disponível neste servidor; senão, desde quando está conectada (ou null). */
+  mercadoPago: { disponivel: boolean; conectadoDesde: string | null; resultado: string | null };
 }
 
-export function RecebimentoCliente({ account: initial, blockedReason, registrationAvailable, feeLabel }: Propriedades) {
+export function RecebimentoCliente({ account: initial, blockedReason, registrationAvailable, feeLabel, mercadoPago }: Propriedades) {
   const [account, setAccount] = useState<MascaraDaConta | null>(initial);
   const [mode, setMode] = useState<ModoDoRecebimento>("view");
   const readOnly = blockedReason !== null;
@@ -35,6 +38,7 @@ export function RecebimentoCliente({ account: initial, blockedReason, registrati
   return (
     <>
       <ComoFunciona feeLabel={feeLabel} />
+      {mercadoPago.disponivel || mercadoPago.conectadoDesde ? <ContaMercadoPago conectadoDesde={mercadoPago.conectadoDesde} readOnly={readOnly} resultado={mercadoPago.resultado} /> : null}
       {readOnly && (
         <p role="status" className="rounded-2xl border border-aviso/40 bg-aviso-suave px-4 py-3.5 text-sm leading-5 text-tinta">
           {blockedReason}

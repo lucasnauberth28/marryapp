@@ -11,6 +11,7 @@ import { limitarUsoPorIp } from "@/lib/security/rate-limiter";
 import { normalizarTexto } from "@/lib/security/sanitize";
 import { avisarDepois } from "@/lib/notifications/service";
 import { avisarPresentePago } from "@/lib/notifications/events";
+import { chavePublicaDoCasalSeConectado, criarCartaoNaContaDoCasal } from "@/lib/pagamento/presente-na-conta-do-casal";
 import { EsquemaDoPagamentoComCartao, MENSAGEM_DA_RECUSA_DO_CARTAO, presenteParaPagar, separarNome } from "@/actions/checkout/comum";
 
 /** O que a tela recebe: aprovado/pendente (success + status) ou o motivo da recusa (error). */
@@ -21,7 +22,13 @@ interface ResultadoDoCartao {
   transactionId?: string;
 }
 
-type RespostaDoPagamento = Awaited<ReturnType<typeof pagamentoDoMercadoPago.create>>;
+/** O que importa da resposta do Mercado Pago, venha da conta do Aceito (SDK) ou da conta do casal. */
+interface RespostaDoPagamento {
+  id?: string | number;
+  status?: string;
+  status_detail?: string;
+  transaction_amount?: number;
+}
 
 /** Aprovado com o valor exato: transação e presente ficam pagos juntos e o casal é avisado. */
 async function concluirPagamentoAprovado(transactionId: string, gift: { id: string; weddingId: string }, mpResponse: RespostaDoPagamento) {
@@ -75,6 +82,27 @@ async function criarTransacaoPendenteDoCartao(
   });
 }
 
+interface EntradaDaCobranca {
+  transactionId: string;
+  gift: { weddingId: string; amount: number; title: string };
+  finalAmount: number;
+  cardToken: string;
+  paymentMethodId: string;
+  installments: number;
+  payer: { email: string; first_name: string; last_name: string };
+}
+
+/** Cobra na conta do casal (se conectada) ou na do Aceito. Null se o Mercado Pago não respondeu. */
+async function cobrarNoCartao(e: EntradaDaCobranca): Promise<RespostaDoPagamento | null> {
+  const { gift, finalAmount, cardToken, paymentMethodId, installments, payer } = e;
+  const doCasal = await criarCartaoNaContaDoCasal({ transactionId: e.transactionId, weddingId: gift.weddingId, giftCents: gift.amount, finalCents: finalAmount, title: gift.title, cardToken, paymentMethodId, installments, payer });
+  if (doCasal !== "sem_conexao") return doCasal;
+  return pagamentoDoMercadoPago.create({
+    body: { transaction_amount: finalAmount / 100, token: cardToken, description: `Presente de Casamento: ${gift.title}`, installments, payment_method_id: paymentMethodId, payer, external_reference: e.transactionId },
+    requestOptions: { idempotencyKey: e.transactionId },
+  });
+}
+
 /**
  * Processa o checkout com cartão de crédito via Mercado Pago (Checkout Transparente).
  * Recebe apenas o token gerado no navegador pelo MercadoPago.js: os dados do cartão nunca passam por aqui.
@@ -99,27 +127,19 @@ export async function processarPagamentoComCartao(input: {
     const rateLimit = await limitarUsoPorIp("CHECKOUT");
     if (!rateLimit.success) return { success: false, error: MENSAGEM_DE_MUITAS_TENTATIVAS };
 
-    if (!mercadoPagoEstaConfigurado()) return { success: false, error: "Pagamento com cartão indisponível no momento." };
-
     const found = await presenteParaPagar(giftId);
     if ("error" in found) return { success: false, error: found.error };
     const { gift } = found;
+    // Com a conta do casal conectada o cartão não depende da configuração do Aceito
+    if (!(await chavePublicaDoCasalSeConectado(gift.weddingId)) && !mercadoPagoEstaConfigurado()) return { success: false, error: "Pagamento com cartão indisponível no momento." };
 
     const { finalAmount, fee } = calcularTarifaDoCartao(gift.amount);
     const transaction = await criarTransacaoPendenteDoCartao(gift, guestName, guestPhone, payerEmail, { finalAmount, fee });
-
-    const mpResponse = await pagamentoDoMercadoPago.create({
-      body: {
-        transaction_amount: finalAmount / 100,
-        token: cardToken,
-        description: `Presente de Casamento: ${gift.title}`,
-        installments,
-        payment_method_id: paymentMethodId,
-        payer: { email: payerEmail, ...separarNome(guestName) },
-        external_reference: transaction.id,
-      },
-      requestOptions: { idempotencyKey: transaction.id },
-    });
+    const mpResponse = await cobrarNoCartao({ transactionId: transaction.id, gift, finalAmount, cardToken, paymentMethodId, installments, payer: { email: payerEmail, ...separarNome(guestName) } });
+    if (!mpResponse) {
+      await prisma.transaction.update({ where: { id: transaction.id }, data: { status: PaymentStatus.FAILED } });
+      return { success: false, error: "Erro ao processar pagamento com cartão." };
+    }
 
     return await tratarRespostaDoCartao(mpResponse, transaction.id, gift, finalAmount);
   } catch (error) {

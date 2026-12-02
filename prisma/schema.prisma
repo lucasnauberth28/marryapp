@@ -24,6 +24,11 @@ enum PaymentStatus {
   REJECTED
 }
 
+enum GiftSettlement {
+  PLATFORM
+  CONNECTED
+}
+
 enum PaymentMethod {
   PIX
   CREDIT_CARD
@@ -161,19 +166,23 @@ model Gift {
 model Transaction {
   // Casamento dono deste registro (multi-casamento)
   weddingId         String
-  wedding           Wedding       @relation(fields: [weddingId], references: [id], onDelete: Cascade)
-  id                String        @id @default(uuid())
+  wedding           Wedding        @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  id                String         @id @default(uuid())
   gatewayId         String?
   guestName         String?
   amount            Int
   netAmount         Int?
-  fee               Int?          @default(0)
+  fee               Int?           @default(0)
   paymentMethod     PaymentMethod
-  status            PaymentStatus @default(PENDING)
+  status            PaymentStatus  @default(PENDING)
   externalReference String?
-  thankYouSent      Boolean       @default(false)
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @default(now()) @updatedAt
+  thankYouSent      Boolean        @default(false)
+  // Quem recebeu o dinheiro: a conta do Aceito (repasse depois) ou a conta do casal no Mercado Pago (o Mercado Pago repassa na hora, já descontada a taxa do Aceito)
+  settlement        GiftSettlement @default(PLATFORM)
+  // Quando o Mercado Pago libera o dinheiro (money_release_date): o prazo do repasse parte daqui
+  releaseAt         DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @default(now()) @updatedAt
 
   giftId  String
   gift    Gift    @relation(fields: [giftId], references: [id])
@@ -812,35 +821,36 @@ model Wedding {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
-  members          User[]
-  domainOrders     DomainOrder[]
-  invites          WeddingInvite[]
-  subscriptions    Subscription[]
-  settings         SystemSettings?
-  site             SiteCustomization?
-  wallet           WalletBalance?
-  guests           Guest[]
-  timeline         TimelineEvent[]
-  tables           Table[]
-  gifts            Gift[]
-  transactions     Transaction[]
-  vendors          Vendor[]
-  expenses         Expense[]
-  tasks            Task[]
-  honeymoon        HoneymoonItem[]
-  templates        MessageTemplate[]
-  creditCards      CreditCard[]
-  story            WeddingStoryItem[]
-  tips             WeddingTip[]
-  guestbook        GuestBookEntry[]
-  adminNotes       AdminNote[]
-  impersonations   ImpersonationSession[]
-  madrinhaOverride MadrinhaWeddingOverride?
-  madrinhaUsos     MadrinhaUso[]
-  supportTickets   SupportTicket[]
-  dataRequests     DataRequest[]
-  payoutAccount    WeddingPayoutAccount?
-  payouts          WeddingPayout[]
+  members               User[]
+  domainOrders          DomainOrder[]
+  invites               WeddingInvite[]
+  subscriptions         Subscription[]
+  settings              SystemSettings?
+  site                  SiteCustomization?
+  wallet                WalletBalance?
+  guests                Guest[]
+  timeline              TimelineEvent[]
+  tables                Table[]
+  gifts                 Gift[]
+  transactions          Transaction[]
+  vendors               Vendor[]
+  expenses              Expense[]
+  tasks                 Task[]
+  honeymoon             HoneymoonItem[]
+  templates             MessageTemplate[]
+  creditCards           CreditCard[]
+  story                 WeddingStoryItem[]
+  tips                  WeddingTip[]
+  guestbook             GuestBookEntry[]
+  adminNotes            AdminNote[]
+  impersonations        ImpersonationSession[]
+  madrinhaOverride      MadrinhaWeddingOverride?
+  madrinhaUsos          MadrinhaUso[]
+  mercadoPagoConnection WeddingMercadoPagoConnection?
+  supportTickets        SupportTicket[]
+  dataRequests          DataRequest[]
+  payoutAccount         WeddingPayoutAccount?
+  payouts               WeddingPayout[]
 
   @@index([createdAt])
   @@index([weddingDate])
@@ -1393,4 +1403,22 @@ model MadrinhaUso {
   @@index([weddingId, createdAt])
   @@index([createdAt])
   @@map("madrinha_usos")
+}
+
+// Conta do casal no Mercado Pago, ligada por OAuth: os presentes caem direto nela e o Aceito recebe só a taxa dele.
+// Os dois tokens ficam cifrados (a mesma cifra dos dados de recebimento).
+model WeddingMercadoPagoConnection {
+  id                String   @id @default(uuid())
+  weddingId         String   @unique
+  wedding           Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  mpUserId          String
+  accessTokenEnc    String   @db.Text
+  refreshTokenEnc   String?  @db.Text
+  publicKey         String
+  accessExpiresAt   DateTime
+  connectedByUserId String?
+  connectedAt       DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("wedding_mercadopago_connections")
 }

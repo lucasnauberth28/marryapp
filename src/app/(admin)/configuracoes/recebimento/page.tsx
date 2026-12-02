@@ -7,17 +7,19 @@ import { cifraDoRepasseEstaConfigurada } from "@/lib/security/payout-crypto";
 import { obterVisaoDaContaDeRepasse } from "@/lib/repasse/payout-account-view";
 import { ROTULO_DA_TAXA_DO_PRESENTE } from "@/lib/pagamento/gift-fee";
 import { obterLivroDeRepasses } from "@/lib/repasse/payout-ledger-server";
+import { conexaoComMercadoPagoEstaDisponivel, obterVisaoDaConexao } from "@/lib/pagamento/mp-conexao-server";
 import { RecebimentoCliente } from "./recebimento-cliente";
 import { RepassesRecebidos } from "./componentes/repasses-recebidos";
 
 export const metadata: Metadata = {
   title: "Onde receber os presentes",
-  description: "Cadastre a chave Pix ou a conta bancária onde o casal quer receber os presentes",
+  description: "Conecte a conta do Mercado Pago ou cadastre a chave Pix onde o casal quer receber os presentes",
 };
 
-export default async function RecebimentoPage() {
+export default async function RecebimentoPage({ searchParams }: { searchParams: Promise<{ mp?: string }> }) {
   const ctx = await exigirCasamentoNaPagina("/configuracoes");
-  const [account, livro] = await Promise.all([obterVisaoDaContaDeRepasse(ctx.weddingId), obterLivroDeRepasses(ctx.weddingId)]);
+  const { mp } = await searchParams;
+  const [account, livro, conexao] = await Promise.all([obterVisaoDaContaDeRepasse(ctx.weddingId), obterLivroDeRepasses(ctx.weddingId), obterVisaoDaConexao(ctx.weddingId)]);
 
   // Quem pode mexer: só a própria pessoa do casal (a administração vendo o casal, mesmo editando, só lê).
   let blockedReason: string | null = null;
@@ -34,7 +36,7 @@ export default async function RecebimentoPage() {
         <CabecalhoDaPagina
           eyebrow="Configurações"
           title="Onde receber os presentes"
-          description="Diga para onde o Aceito deve enviar o dinheiro dos presentes que vocês recebem pelo site."
+          description="Escolham como receber o dinheiro dos presentes: direto na conta do Mercado Pago de vocês ou numa chave Pix."
         />
         <RecebimentoCliente
           account={
@@ -52,6 +54,7 @@ export default async function RecebimentoPage() {
           blockedReason={blockedReason}
           registrationAvailable={registrationAvailable}
           feeLabel={ROTULO_DA_TAXA_DO_PRESENTE}
+          mercadoPago={{ disponivel: conexaoComMercadoPagoEstaDisponivel(), conectadoDesde: conexao.conectado ? conexao.desde.toISOString() : null, resultado: mp ?? null }}
         />
         <RepassesRecebidos posicao={livro.posicao} payouts={livro.payouts} />
       </div>

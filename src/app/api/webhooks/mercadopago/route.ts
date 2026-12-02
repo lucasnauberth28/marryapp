@@ -1,10 +1,20 @@
 import { NextResponse } from "next/server";
 import { pagamentoDoMercadoPago } from "@/lib/pagamento/mercadopago";
 import { interpretarReferenciaDaAssinatura } from "@/lib/pagamento/subscription-period";
+import prisma from "@/lib/prisma";
+import { buscarPagamentoDaContaDoCasal, liberacaoDoPagamento, obterCredenciaisDoCasal, type PagamentoDoCasal } from "@/lib/pagamento/mp-conexao-server";
 import { conferirAssinaturaDoAviso } from "./_webhook/autenticidade";
 import { tratarPagamentoDeAssinatura } from "./_webhook/assinatura-de-plano";
 import { tratarPagamentoDePresente } from "./_webhook/presente";
 import { registrarResultadoDoAviso } from "./_webhook/registro";
+
+/** O pagamento no Mercado Pago. Presente pago na conta do casal só se lê com o token dele; o resto, com o do Aceito. */
+async function buscarPagamento(paymentId: string): Promise<PagamentoDoCasal | null> {
+  const doCasal = await prisma.transaction.findFirst({ where: { gatewayId: paymentId, settlement: "CONNECTED" }, select: { weddingId: true } });
+  if (!doCasal) return (await pagamentoDoMercadoPago.get({ id: paymentId })) as unknown as PagamentoDoCasal;
+  const credenciais = await obterCredenciaisDoCasal(doCasal.weddingId);
+  return credenciais ? buscarPagamentoDaContaDoCasal(credenciais.accessToken, paymentId) : null;
+}
 
 async function tratarAviso(req: Request) {
   try {
@@ -21,8 +31,12 @@ async function tratarAviso(req: Request) {
     if (!paymentId || !/^\d+$/.test(paymentId)) return NextResponse.json({ error: "No payment ID found" }, { status: 400 });
 
     // Busca os dados atualizados diretamente no Mercado Pago (fonte da verdade)
-    const mpResponse = await pagamentoDoMercadoPago.get({ id: paymentId });
+    const mpResponse = await buscarPagamento(paymentId);
+    // Sem como consultar (token do casal indisponível): 500 para o Mercado Pago tentar de novo mais tarde
+    if (!mpResponse) return NextResponse.json({ error: "Payment unavailable" }, { status: 500 });
     const status = mpResponse.status;
+    const liberadoEm = liberacaoDoPagamento(mpResponse);
+    if (status === "approved" && liberadoEm) await prisma.transaction.updateMany({ where: { gatewayId: paymentId }, data: { releaseAt: liberadoEm } });
     const internalTxId = mpResponse.external_reference;
 
     // Assinaturas de plano têm referência própria ("assinatura:<id>"); o resto é presente.

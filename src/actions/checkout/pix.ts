@@ -10,6 +10,7 @@ import { PaymentStatus } from "@prisma/client";
 import { limitarUsoPorIp } from "@/lib/security/rate-limiter";
 import { normalizarTexto } from "@/lib/security/sanitize";
 import { EsquemaDaIdentidadeDoConvidado, presenteParaPagar, separarNome } from "@/actions/checkout/comum";
+import { criarPixNaContaDoCasal } from "@/lib/pagamento/presente-na-conta-do-casal";
 
 /** O que a tela recebe: o Pix pronto (success) ou o motivo de não ter saído (error). */
 interface ResultadoDoPixDoPresente {
@@ -22,6 +23,21 @@ interface ResultadoDoPixDoPresente {
 }
 
 type PresenteAPagar = Extract<Awaited<ReturnType<typeof presenteParaPagar>>, { gift: unknown }>["gift"];
+
+/** 0. Pix direto na conta do casal no Mercado Pago (se ele conectou a conta), com a taxa do Aceito separada na hora. */
+async function pixNaContaDoCasal(transactionId: string, gift: PresenteAPagar, guestName: string, guestEmail: string | undefined): Promise<ResultadoDoPixDoPresente | null> {
+  const feito = await criarPixNaContaDoCasal({
+    transactionId,
+    weddingId: gift.weddingId,
+    amountCents: gift.amount,
+    title: gift.title,
+    payer: { email: guestEmail || "convidado@casamento.com", ...separarNome(guestName) },
+  }).catch((erro) => {
+    console.warn("[createPixTransactionAction] Falha na conta do casal, usando a conta do Aceito:", erro);
+    return null;
+  });
+  return feito ? { success: true, transactionId, pixPayload: feito.pixPayload, amount: gift.amount, isDynamicMp: true } : null;
+}
 
 /** 1. Pix dinâmico via Mercado Pago (confirmação automática por webhook). Null se não deu: segue o estático. */
 async function pixDinamico(transactionId: string, gift: PresenteAPagar, guestName: string, guestEmail: string | undefined): Promise<ResultadoDoPixDoPresente | null> {
@@ -99,7 +115,7 @@ export async function criarTransacaoPix(input: { giftId: string; guestName: stri
       },
     });
 
-    return (await pixDinamico(transaction.id, gift, guestName, guestEmail)) ?? (await pixEstatico(transaction.id, gift));
+    return (await pixNaContaDoCasal(transaction.id, gift, guestName, guestEmail)) ?? (await pixDinamico(transaction.id, gift, guestName, guestEmail)) ?? (await pixEstatico(transaction.id, gift));
   } catch (error) {
     console.error("[createPixTransactionAction Error]:", error);
     return { success: false, error: "Erro ao gerar cobrança Pix." };

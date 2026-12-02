@@ -29,7 +29,7 @@ declare global {
 
 const URL_DO_SDK = "https://sdk.mercadopago.com/js/v2";
 let promessaDoSdk: Promise<void> | null = null;
-let instanciaCarregada: InstanciaDoMercadoPago | null = null;
+const instanciasPorChave = new Map<string, InstanciaDoMercadoPago>();
 
 function carregarSdk(): Promise<void> {
   if (window.MercadoPago) return Promise.resolve();
@@ -49,14 +49,19 @@ function carregarSdk(): Promise<void> {
   return promessaDoSdk;
 }
 
-async function obterInstancia(): Promise<InstanciaDoMercadoPago> {
-  // Aceita também NEXT_PUBLIC_MP_PUBLIC_KEY, o nome usado na Vercel do projeto (cada acesso precisa ser literal para o Next embutir no build).
-  const publicKey = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY || process.env.NEXT_PUBLIC_MP_PUBLIC_KEY;
+async function obterInstancia(chaveDoCasal?: string): Promise<InstanciaDoMercadoPago> {
+  // Casal com a conta do Mercado Pago conectada: o cartão é validado com a chave pública DELE (a mesma conta que recebe o pagamento).
+  // Senão, a do Aceito. Aceita também NEXT_PUBLIC_MP_PUBLIC_KEY, o nome usado na Vercel do projeto (cada acesso precisa ser literal para o Next embutir no build).
+  const publicKey = chaveDoCasal || process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY || process.env.NEXT_PUBLIC_MP_PUBLIC_KEY;
   if (!publicKey) throw new Error("Pagamento com cartão indisponível no momento.");
   await carregarSdk();
   if (!window.MercadoPago) throw new Error("Não foi possível carregar o Mercado Pago.");
-  instanciaCarregada ??= new window.MercadoPago(publicKey, { locale: "pt-BR" });
-  return instanciaCarregada;
+  let instancia = instanciasPorChave.get(publicKey);
+  if (!instancia) {
+    instancia = new window.MercadoPago(publicKey, { locale: "pt-BR" });
+    instanciasPorChave.set(publicKey, instancia);
+  }
+  return instancia;
 }
 
 export async function tokenizarCartao(input: {
@@ -64,8 +69,10 @@ export async function tokenizarCartao(input: {
   cardholderName: string;
   cardExpiry: string; // "MM/AA" ou "MM/AAAA"
   securityCode: string;
+  /** Chave pública do casal, quando ele conectou a conta do Mercado Pago. */
+  publicKey?: string;
 }): Promise<{ token: string; paymentMethodId: string }> {
-  const mp = await obterInstancia();
+  const mp = await obterInstancia(input.publicKey);
   const cardNumber = somenteDigitos(input.cardNumber);
   const [month = "", yearRaw = ""] = input.cardExpiry.split("/").map((p) => p.trim());
   const year = yearRaw.length === 2 ? `20${yearRaw}` : yearRaw;

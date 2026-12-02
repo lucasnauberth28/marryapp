@@ -1,4 +1,4 @@
-// Google e Gemini simulados, só para os testes e2e: autorização, troca do código (confere o PKCE) e chaves públicas.
+// Google, Gemini e Mercado Pago simulados, só para os testes e2e: autorização, troca do código (confere o PKCE) e chaves públicas.
 // Quem "está logado no Google" vem do cookie `google_simulado` (JSON em base64url: { sub, email, name, verificado });
 // o cookie `google_simulado_cancelar` simula quem desiste na tela do Google. O app só fala com este servidor
 // quando o client id começa com "simulado-" e GOOGLE_SIMULADO_URL é localhost (ver src/lib/google/cliente.ts).
@@ -54,8 +54,55 @@ async function gemini(req, res) {
   responder(res, 200, { candidates: [{ content: { parts: [{ text: texto }] } }], usageMetadata: { promptTokenCount: 1200, candidatesTokenCount: 40 } });
 }
 
+// Mercado Pago simulado (marketplace): autorização do casal, troca do código, pagamento na conta dele e consulta.
+// Guarda o último pagamento criado (GET /mp/_ultimo) e deixa o teste aprová-lo (POST /mp/_aprovar/<id>).
+const pagamentosMp = new Map();
+let ultimoPagamentoMp = null;
+
+function autorizarMp(res, url) {
+  const volta = new URL(url.searchParams.get("redirect_uri") ?? "");
+  volta.searchParams.set("code", "codigo-simulado-1234");
+  volta.searchParams.set("state", url.searchParams.get("state") ?? "");
+  res.writeHead(302, { location: volta.toString() }).end();
+}
+
+async function lerJson(req) {
+  let corpo = "";
+  for await (const parte of req) corpo += parte;
+  return corpo ? JSON.parse(corpo) : {};
+}
+
+async function tokenMp(req, res) {
+  const corpo = await lerJson(req);
+  if (corpo.grant_type !== "authorization_code" && corpo.grant_type !== "refresh_token") return responder(res, 400, { error: "invalid_grant" });
+  responder(res, 200, { access_token: `APP_USR-casal-${corpo.grant_type}`, refresh_token: "TG-simulado", public_key: "APP_USR-chave-publica-do-casal", user_id: 4242, expires_in: 15552000, scope: "offline_access read write" });
+}
+
+async function criarPagamentoMp(req, res) {
+  if (!(req.headers.authorization ?? "").startsWith("Bearer APP_USR-casal-")) return responder(res, 401, { message: "invalid token" });
+  const corpo = await lerJson(req);
+  const id = 9_000_000 + pagamentosMp.size + 1;
+  const pagamento = { id, status: "pending", transaction_amount: corpo.transaction_amount, external_reference: corpo.external_reference, money_release_date: new Date(Date.now() + 14 * 86400_000).toISOString(), point_of_interaction: { transaction_data: { qr_code: "00020126SIMULADO" } }, corpo };
+  pagamentosMp.set(String(id), pagamento);
+  ultimoPagamentoMp = pagamento;
+  responder(res, 201, pagamento);
+}
+
+function rotasDoMp(req, res, url) {
+  if (url.pathname === "/mp/authorization") return autorizarMp(res, url);
+  if (url.pathname === "/oauth/token" && req.method === "POST") return tokenMp(req, res).catch(() => responder(res, 500, { error: "erro" }));
+  if (url.pathname === "/v1/payments" && req.method === "POST") return criarPagamentoMp(req, res).catch(() => responder(res, 500, { error: "erro" }));
+  if (url.pathname === "/mp/_ultimo") return responder(res, 200, ultimoPagamentoMp ?? {});
+  const aprovar = url.pathname.match(/^\/mp\/_aprovar\/(\d+)$/);
+  if (aprovar && req.method === "POST") return responder(res, 200, Object.assign(pagamentosMp.get(aprovar[1]) ?? {}, { status: "approved" }));
+  const buscar = url.pathname.match(/^\/v1\/payments\/(\d+)$/);
+  if (buscar) return pagamentosMp.has(buscar[1]) ? responder(res, 200, pagamentosMp.get(buscar[1])) : responder(res, 404, { message: "not found" });
+  return false;
+}
+
 createServer((req, res) => {
   const url = new URL(req.url ?? "/", `http://localhost:${PORTA}`);
+  if (rotasDoMp(req, res, url) !== false) return;
   if (url.pathname === "/auth") return autorizar(req, res, url);
   if (url.pathname === "/token" && req.method === "POST") return trocar(req, res).catch(() => responder(res, 500, { error: "erro" }));
   if (url.pathname.startsWith("/v1beta/models/") && req.method === "POST") return gemini(req, res).catch(() => responder(res, 500, { error: "erro" }));

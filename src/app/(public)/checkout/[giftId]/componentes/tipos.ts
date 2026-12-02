@@ -9,6 +9,8 @@ export interface PropriedadesDoPagamentoCliente {
   cardEnabled?: boolean;
   /** Valor cobrado no cartão (presente mais a tarifa do cartão), calculado no servidor com a mesma conta da cobrança. */
   cardAmount: number;
+  /** Chave pública do Mercado Pago do casal (conta conectada): o cartão é validado com ela. */
+  mpPublicKey?: string;
 }
 
 export type EtapaDoPagamento = "IDENTIFICATION" | "METHOD" | "PAYMENT" | "SUCCESS";

@@ -16,6 +16,8 @@ interface ContextoDoPagamento {
   cartao: CartaoDigitado;
   irParaEtapa: (etapa: EtapaDoPagamento) => void;
   mostrarErro: (mensagem: string) => void;
+  /** Chave pública do casal (conta do Mercado Pago conectada), para validar o cartão. */
+  mpPublicKey?: string;
 }
 
 async function gerarPix({ giftId, guestName, guestPhone, pix, irParaEtapa, mostrarErro }: ContextoDoPagamento) {
@@ -31,14 +33,14 @@ async function gerarPix({ giftId, guestName, guestPhone, pix, irParaEtapa, mostr
   }
 }
 
-async function pagarNoCartao({ giftId, guestName, guestPhone, pix, cartao, irParaEtapa, mostrarErro }: ContextoDoPagamento) {
+async function pagarNoCartao({ giftId, guestName, guestPhone, pix, cartao, irParaEtapa, mostrarErro, mpPublicKey }: ContextoDoPagamento) {
   const { payerEmail, cardNumber, cardName, cardExpiry, cardCvv, installments } = cartao;
   if (!payerEmail || !cardNumber || !cardName || !cardExpiry || !cardCvv) return mostrarErro("Preencha todos os campos do cartão.");
 
   // Os dados do cartão vão direto para o Mercado Pago; o servidor recebe só o token.
   let card: { token: string; paymentMethodId: string };
   try {
-    card = await tokenizarCartao({ cardNumber, cardholderName: cardName, cardExpiry, securityCode: cardCvv });
+    card = await tokenizarCartao({ cardNumber, cardholderName: cardName, cardExpiry, securityCode: cardCvv, publicKey: mpPublicKey });
   } catch (err) {
     return mostrarErro(err instanceof Error ? err.message : "Não foi possível validar o cartão.");
   }
@@ -66,7 +68,7 @@ function useConferenciaAutomatica(step: EtapaDoPagamento, transactionId: string 
   }, [step, transactionId, irParaEtapa]);
 }
 
-export function usePagamento(giftId: string, slug: string) {
+export function usePagamento(giftId: string, slug: string, mpPublicKey?: string) {
   const [step, setStep] = useState<EtapaDoPagamento>("IDENTIFICATION");
   const [method, setMethod] = useState<FormaDePagamento>("PIX");
   const [error, setError] = useState<string | null>(null);
@@ -94,7 +96,7 @@ export function usePagamento(giftId: string, slug: string) {
       pix.setTransactionId(null);
       setStep("PAYMENT");
     }
-    const contexto: ContextoDoPagamento = { giftId, guestName: identificacao.name, guestPhone: identificacao.phone, pix, cartao, irParaEtapa: setStep, mostrarErro: setError };
+    const contexto: ContextoDoPagamento = { giftId, guestName: identificacao.name, guestPhone: identificacao.phone, pix, cartao, irParaEtapa: setStep, mostrarErro: setError, mpPublicKey };
     startTransition(async () => {
       await (method === "PIX" ? gerarPix(contexto) : pagarNoCartao(contexto));
     });

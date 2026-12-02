@@ -5,6 +5,7 @@ import { caminhoDoSiteDoCasamento } from "@/lib/casamento/wedding-links";
 import { notFound } from "next/navigation";
 import { SiteIndisponivel } from "@/components/public/site-unavailable";
 import { PagamentoCliente } from "./checkout-client";
+import { chavePublicaDoCasalSeConectado } from "@/lib/pagamento/presente-na-conta-do-casal";
 import { calcularTarifaDoCartao, pagamentoPorCartaoEstaDisponivel } from "@/lib/pagamento/mercadopago";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
@@ -62,6 +63,7 @@ export default async function CheckoutPage({ params }: PropriedadesDaPaginaDePag
   const { wedding, ...gift } = giftWithWedding;
   const { coupleNames } = await obterIdentidadeDoCasamento(wedding);
   const giftsPath = caminhoDoSiteDoCasamento(wedding.slug, "presentes");
+  const chaveDoCasal = await chavePublicaDoCasalSeConectado(wedding.id);
 
   return (
     <div className="flex min-h-dvh flex-col bg-linho font-sans text-tinta">
@@ -82,7 +84,7 @@ export default async function CheckoutPage({ params }: PropriedadesDaPaginaDePag
       </header>
 
       <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col px-4 pb-6 pt-5">
-        <PagamentoCliente gift={gift} coupleNames={coupleNames} slug={wedding.slug} cardEnabled={pagamentoPorCartaoEstaDisponivel()} cardAmount={calcularTarifaDoCartao(gift.amount).finalAmount} />
+        <PagamentoCliente gift={gift} coupleNames={coupleNames} slug={wedding.slug} cardEnabled={Boolean(chaveDoCasal) || pagamentoPorCartaoEstaDisponivel()} cardAmount={calcularTarifaDoCartao(gift.amount).finalAmount} mpPublicKey={chaveDoCasal ?? undefined} />
       </div>
 
       <p className="px-4 pb-6 text-center text-sm text-tinta-suave">{coupleNames} · Feito com Aceito</p>

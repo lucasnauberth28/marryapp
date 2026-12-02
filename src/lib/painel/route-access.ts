@@ -34,7 +34,7 @@ const CAMINHOS_PUBLICOS = [
  * Rotas de qualquer conta logada, sem depender de módulo do perfil: o onboarding do casamento,
  * a área "Minha conta", os recibos (a própria página confere a quem pertencem) e os avisos.
  */
-const CAMINHOS_DE_SESSAO = ["/boas-vindas", "/conta", "/recibo", "/notificacoes"];
+const CAMINHOS_DE_SESSAO = ["/boas-vindas", "/conta", "/recibo", "/notificacoes", "/api/mercadopago" /* conectar a conta do casal; a rota confere casal, state e PKCE */];
 
 /** Painel do casal, painel do fornecedor e rotas de API da conta: exigem sessão e módulo liberado. */
 const CAMINHOS_PROTEGIDOS = [

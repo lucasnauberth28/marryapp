@@ -21,8 +21,8 @@ function useFocoNoTitulo(titulo: React.RefObject<HTMLHeadingElement | null>, ste
   }, [step, titulo]);
 }
 
-export function PagamentoCliente({ gift, coupleNames, slug, cardEnabled = true, cardAmount }: PropriedadesDoPagamentoCliente) {
-  const p = usePagamento(gift.id, slug);
+export function PagamentoCliente({ gift, coupleNames, slug, cardEnabled = true, cardAmount, mpPublicKey }: PropriedadesDoPagamentoCliente) {
+  const p = usePagamento(gift.id, slug, mpPublicKey);
   const { step, method } = p;
 
   const titulo = useRef<HTMLHeadingElement>(null);

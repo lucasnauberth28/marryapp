@@ -31,10 +31,10 @@ test("o casal cadastra, vê só a máscara, troca exigindo a senha e confirma", 
   await criarCasalPronto(page, "recebimento");
   await abrirTela(page);
 
-  // O texto é honesto: cadastro agora, repasse liberado pela equipe, sem prazo inventado
-  await expect(page.getByText(/chegam ao Aceito e depois são repassados para este destino/)).toBeVisible();
+  // O texto é honesto: dois jeitos de receber e o prazo da chave Pix, partindo da liberação do Mercado Pago
+  await expect(page.getByText(/cadastrando uma chave Pix/)).toBeVisible();
   await expect(page.getByText(/3,99%/).first()).toBeVisible();
-  await expect(page.getByText(/liberado pela equipe do Aceito/)).toBeVisible();
+  await expect(page.getByText(/1 dia útil depois de o Mercado Pago liberar o pagamento/)).toBeVisible();
   await expect(page.getByText(/automático/i)).toHaveCount(0);
   await expect(page.getByText("Nenhum destino cadastrado")).toBeVisible();
 

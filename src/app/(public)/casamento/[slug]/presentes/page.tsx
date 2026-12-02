@@ -4,6 +4,7 @@ import { CabecalhoDoConvidado } from "@/components/public/guest-header"
 import { obterIdentidadeDoCasamento, metadadosDaPaginaDoConvidado } from "@/lib/casamento/wedding"
 import { obterPresentesDoCasamento } from "@/lib/casamento/wedding-data"
 import { exigirCasamentoPublico } from "@/lib/casamento/wedding-redirect"
+import { chavePublicaDoCasalSeConectado } from "@/lib/pagamento/presente-na-conta-do-casal"
 import { pagamentoPorCartaoEstaDisponivel } from "@/lib/pagamento/mercadopago"
 import { PresentesPublicosCliente } from "./public-gifts-client"
 
@@ -30,7 +31,7 @@ export default async function ListaPresentesPublicPage({ params }: { params: Pro
   return (
     <div className="flex min-h-dvh flex-1 flex-col bg-linho text-tinta">
       <CabecalhoDoConvidado slug={wedding.slug} initials={identity.initials} coupleNames={identity.coupleNames} current="presentes" title="Presentes em dinheiro" />
-      <PresentesPublicosCliente initialGifts={gifts} coupleNames={identity.coupleNames} cardEnabled={pagamentoPorCartaoEstaDisponivel()} />
+      <PresentesPublicosCliente initialGifts={gifts} coupleNames={identity.coupleNames} cardEnabled={Boolean(await chavePublicaDoCasalSeConectado(wedding.id)) || pagamentoPorCartaoEstaDisponivel()} />
     </div>
   )
 }
