@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { criarChecklistPronto } from "@/actions/tarefas/checklist-pronto";
 import { Plus } from "lucide-react";
@@ -47,22 +46,21 @@ function BotaoFlutuanteDeNovaTarefa({ aoClicar }: { aoClicar: () => void }) {
   );
 }
 
-function useChecklistPronto() {
-  const router = useRouter();
+function useChecklistPronto(recarregar: () => Promise<void>) {
   const [criando, iniciar] = useTransition();
   const usarChecklist = () =>
     iniciar(async () => {
       const r = await criarChecklistPronto().catch(() => null);
       if (!r || !r.success) return void toast.error(r && !r.success ? r.error : "Não deu para criar o checklist. Tente de novo.");
-      router.refresh();
+      await recarregar();
     });
   return { criando, usarChecklist };
 }
 
 export function QuadroDeTarefas({ initialTasks, todayKey, daysLeft, initialFilter, suggestion }: PropriedadesDoQuadroDeTarefas) {
   const t = useTarefas(initialTasks);
+  const { criando, usarChecklist } = useChecklistPronto(t.recarregar);
   const [filter, setFilter] = useState<FiltroDeTarefas>(initialFilter);
-  const { criando, usarChecklist } = useChecklistPronto();
 
   const done = t.tasks.filter(tarefaEstaConcluida).length;
   const total = t.tasks.length;

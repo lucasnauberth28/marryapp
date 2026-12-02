@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, Circle } from "lucide-react";
 import { dispensarPrimeirosPassos } from "@/actions/tour-actions";
 import { Botao } from "@/components/ui/button";
@@ -25,25 +26,32 @@ function ItemDaLista({ item }: { item: ItemDosPrimeirosPassos }) {
 }
 
 function useDispensar() {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [dispensada, setDispensada] = useState(false);
 
   function dismiss() {
     setError(null);
     startTransition(async () => {
       const res = await dispensarPrimeirosPassos().catch(() => null);
-      if (!res || !res.success) setError(res && !res.success ? res.error : "Não deu para dispensar a lista. Tente de novo.");
+      if (!res || !res.success) return setError(res && !res.success ? res.error : "Não deu para dispensar a lista. Tente de novo.");
+      // Some na hora, sem esperar o Resumo ser refeito (uma busca adiantada de outra tela podia trazer a versão antiga)
+      setDispensada(true);
+      router.refresh();
     });
   }
-  return { pending, error, dismiss };
+  return { pending, error, dismiss, dispensada };
 }
 
 /**
  * "Primeiros passos" do Resumo. Os itens vêm de dados reais do casamento (calculados no servidor);
  * a lista some sozinha quando tudo está feito, ou quando esta pessoa a dispensa.
  */
-export function PrimeirosPassos({ items, doneCount, className = "" }: { items: ItemDosPrimeirosPassos[]; doneCount: number; className?: string }) {
-  const { pending, error, dismiss } = useDispensar();
+export function PrimeirosPassos({ items, doneCount, className = "", depois = null }: { items: ItemDosPrimeirosPassos[]; doneCount: number; className?: string; depois?: React.ReactNode }) {
+  const { pending, error, dismiss, dispensada } = useDispensar();
+  // Dispensada a lista, entra o bloco que vem depois (já renderizado pelo servidor): o Resumo não espera o servidor de novo
+  if (dispensada) return <>{depois}</>;
 
   return (
     <section aria-labelledby="primeiros-passos" data-testid="primeiros-passos" className={`flex flex-col gap-3 rounded-2xl border border-linha bg-papel p-4 shadow-[var(--shadow-aceito-1)] md:p-6 ${className}`}>

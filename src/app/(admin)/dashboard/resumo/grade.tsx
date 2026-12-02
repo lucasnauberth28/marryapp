@@ -79,6 +79,7 @@ function LinhasDeResposta({ dados, can, contas }: Pick<PropriedadesDaGrade, "dad
 export function GradeDoResumo(p: PropriedadesDaGrade) {
   const { dados, contas, convite, fila, can, primeirosPassos } = p;
   const semConvites = contas.counts.invites.total === 0;
+  const blocoDaFila = <BlocoDaFila items={fila} deadline={convite.reminding && convite.deadlineChip ? { chip: convite.deadlineChip, remindHref: "#convite" } : null} className="min-[1200px]:col-span-5" />;
   const orcamento = <BlocoDoOrcamento budget={contas.budget} canOpen={can("/financas")} className="min-[1200px]:col-span-5" />;
   return (
     <div className="grid items-start gap-4 min-[1200px]:grid-cols-12">
@@ -86,9 +87,9 @@ export function GradeDoResumo(p: PropriedadesDaGrade) {
       {contas.firstAccess ? (
         <FilaDoPrimeiroAcesso canAddGuests={can("/convidados")} className="min-[1200px]:col-span-5" />
       ) : primeirosPassos ? (
-        <PrimeirosPassos items={primeirosPassos.items} doneCount={primeirosPassos.doneCount} className="min-[1200px]:col-span-5" />
+        <PrimeirosPassos items={primeirosPassos.items} doneCount={primeirosPassos.doneCount} className="min-[1200px]:col-span-5" depois={blocoDaFila} />
       ) : (
-        <BlocoDaFila items={fila} deadline={convite.reminding && convite.deadlineChip ? { chip: convite.deadlineChip, remindHref: "#convite" } : null} className="min-[1200px]:col-span-5" />
+        blocoDaFila
       )}
       {semConvites ? (
         <ConfirmacoesVazias className="min-[1200px]:col-span-7" />

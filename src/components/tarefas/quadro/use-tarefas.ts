@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useEstadoSincronizado } from "@/hooks/use-synced-state";
 import { SituacaoDaTarefa, type ItemDoQuadro } from "@/types/kanban";
-import { criarTarefa, excluirTarefa, atualizarTarefa, atualizarSituacaoDaTarefa } from "@/actions/tasks";
+import { criarTarefa, excluirTarefa, atualizarTarefa, atualizarSituacaoDaTarefa, obterTarefas } from "@/actions/tasks";
 import type { DadosDoFormularioDaTarefa } from "../formulario/tipos";
 import { tarefaEstaConcluida } from "./prazos";
 
@@ -79,5 +79,11 @@ export function useTarefas(initialTasks: ItemDoQuadro[]) {
     return false;
   }
 
-  return { tasks, modalOpen, setModalOpen, editing, abrirModal, toggle, save, remove };
+  /** Traz a lista de novo do servidor (depois do checklist pronto), sem depender de a página ser refeita. */
+  async function recarregar() {
+    const r = await obterTarefas();
+    if (r.success && r.data) setTasks(r.data);
+  }
+
+  return { tasks, modalOpen, setModalOpen, editing, abrirModal, toggle, save, remove, recarregar };
 }
