@@ -18,7 +18,7 @@ export const CONFIGURACAO_DOS_PLANOS = {
       "14 dias para usar o Aceito sem pagar e sem cartão",
       "Site, convidados, confirmações, mesas e convite digital",
       "Presentes em dinheiro por Pix e cartão",
-      `Taxa de ${ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido durante o teste`,
+      `Taxa de ${ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido por Pix durante o teste`,
       "Depois, escolha o Classic ou o VIP para continuar",
     ],
   },
@@ -30,7 +30,7 @@ export const CONFIGURACAO_DOS_PLANOS = {
     badge: "Convite e entrada",
     // Só entra aqui o que o plano diferencia de fato: WhatsApp pelo painel e código QR são travados em wedding-plan-modules.
     features: [
-      `Presentes por Pix sem taxa até ${ROTULO_DO_TETO_DO_PIX_SEM_TAXA} (acima disso, ${ROTULO_DA_TAXA_ACIMA_DO_TETO})`,
+      `Sem taxa do Aceito nos presentes por Pix até ${ROTULO_DO_TETO_DO_PIX_SEM_TAXA} (acima disso, ${ROTULO_DA_TAXA_ACIMA_DO_TETO})`,
       "Convite digital animado, com o nome de cada convidado",
       "Registro de entrada dos convidados com código QR",
     ],

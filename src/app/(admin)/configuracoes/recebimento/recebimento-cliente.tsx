@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import type { RespostaDoRepasse } from "@/actions/payout-actions";
+import type { PlanoDaTaxaDoPresente } from "@/lib/pagamento/gift-fee";
+import { BotaoVerDescontos } from "./componentes/botao-ver-descontos";
 import { ComoFunciona } from "./componentes/como-funciona";
 import { ContaMercadoPago } from "./componentes/conta-mercado-pago";
 import { DestinoCadastrado } from "./componentes/destino-cadastrado";
@@ -17,11 +19,14 @@ interface Propriedades {
   blockedReason: string | null;
   registrationAvailable: boolean;
   feeLabel: string;
+  /** Para o comparativo dos descontos: o plano que decide a taxa e a tarifa do cartão. */
+  plano: PlanoDaTaxaDoPresente;
+  tarifaDoCartaoPercentual: number;
   /** Conexão com o Mercado Pago: null = não disponível neste servidor; senão, desde quando está conectada (ou null). */
   mercadoPago: { disponivel: boolean; conectadoDesde: string | null; resultado: string | null };
 }
 
-export function RecebimentoCliente({ account: initial, blockedReason, registrationAvailable, feeLabel, mercadoPago }: Propriedades) {
+export function RecebimentoCliente({ account: initial, blockedReason, registrationAvailable, feeLabel, mercadoPago, plano, tarifaDoCartaoPercentual }: Propriedades) {
   const [account, setAccount] = useState<MascaraDaConta | null>(initial);
   const [mode, setMode] = useState<ModoDoRecebimento>("view");
   const readOnly = blockedReason !== null;
@@ -38,7 +43,10 @@ export function RecebimentoCliente({ account: initial, blockedReason, registrati
   return (
     <>
       <ComoFunciona feeLabel={feeLabel} />
-      {mercadoPago.disponivel || mercadoPago.conectadoDesde ? <ContaMercadoPago conectadoDesde={mercadoPago.conectadoDesde} readOnly={readOnly} resultado={mercadoPago.resultado} /> : null}
+      <div>
+        <BotaoVerDescontos plano={plano} tarifaDoCartaoPercentual={tarifaDoCartaoPercentual} />
+      </div>
+      {mercadoPago.disponivel || mercadoPago.conectadoDesde ? <ContaMercadoPago conectadoDesde={mercadoPago.conectadoDesde} readOnly={readOnly} resultado={mercadoPago.resultado} plano={plano} tarifaDoCartaoPercentual={tarifaDoCartaoPercentual} /> : null}
       {readOnly && (
         <p role="status" className="rounded-2xl border border-aviso/40 bg-aviso-suave px-4 py-3.5 text-sm leading-5 text-tinta">
           {blockedReason}

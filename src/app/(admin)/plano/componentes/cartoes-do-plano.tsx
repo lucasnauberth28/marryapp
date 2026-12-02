@@ -24,7 +24,7 @@ function PlanoAtual({ nome, pago }: PropriedadesDoPlanoAtual) {
   );
 }
 
-function TaxasNosPresentes({ giftCount, feeTotal }: { giftCount: number; feeTotal: number }) {
+function TaxasNosPresentes({ giftCount, feeTotal, descontos }: { giftCount: number; feeTotal: number; descontos?: React.ReactNode }) {
   return (
     <section aria-labelledby="taxas-titulo" className="flex flex-col gap-2 rounded-2xl bg-ameixa p-5 text-on-ameixa shadow-[var(--shadow-aceito-2)] sm:p-6">
       <h2 id="taxas-titulo" className="text-xs font-semibold uppercase tracking-[0.08em]">
@@ -41,15 +41,16 @@ function TaxasNosPresentes({ giftCount, feeTotal }: { giftCount: number; feeTota
           </p>
         </>
       )}
+      {descontos}
     </section>
   );
 }
 
-export function CartoesDoPlano({ nome, pago, giftCount, feeTotal }: PropriedadesDoPlanoAtual & { giftCount: number; feeTotal: number }) {
+export function CartoesDoPlano({ nome, pago, giftCount, feeTotal, descontos }: PropriedadesDoPlanoAtual & { giftCount: number; feeTotal: number; descontos?: React.ReactNode }) {
   return (
     <Aparicao className="grid gap-4 md:grid-cols-2">
       <PlanoAtual nome={nome} pago={pago} />
-      <TaxasNosPresentes giftCount={giftCount} feeTotal={feeTotal} />
+      <TaxasNosPresentes giftCount={giftCount} feeTotal={feeTotal} descontos={descontos} />
     </Aparicao>
   );
 }

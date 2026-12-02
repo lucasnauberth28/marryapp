@@ -8,6 +8,8 @@ import { obterVisaoDaContaDeRepasse } from "@/lib/repasse/payout-account-view";
 import { ROTULO_DA_TAXA_DO_PRESENTE } from "@/lib/pagamento/gift-fee";
 import { obterLivroDeRepasses } from "@/lib/repasse/payout-ledger-server";
 import { conexaoComMercadoPagoEstaDisponivel, obterVisaoDaConexao } from "@/lib/pagamento/mp-conexao-server";
+import { obterPlanoDoCasamento } from "@/lib/casamento/wedding-plan";
+import { planoDaTaxaDoPresentePara } from "@/lib/repasse/payout-balance";
 import { RecebimentoCliente } from "./recebimento-cliente";
 import { RepassesRecebidos } from "./componentes/repasses-recebidos";
 
@@ -29,6 +31,7 @@ export default async function RecebimentoPage({ searchParams }: { searchParams: 
     blockedReason = recusaDeEscritaNoCasamento({ impersonation: ctx.impersonation, suspendedAt: ctx.wedding.suspendedAt });
   }
   const registrationAvailable = cifraDoRepasseEstaConfigurada();
+  const planoDoCasal = await obterPlanoDoCasamento(ctx.weddingId);
 
   return (
     <div className="flex-1 w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -54,6 +57,8 @@ export default async function RecebimentoPage({ searchParams }: { searchParams: 
           blockedReason={blockedReason}
           registrationAvailable={registrationAvailable}
           feeLabel={ROTULO_DA_TAXA_DO_PRESENTE}
+          plano={planoDaTaxaDoPresentePara(planoDoCasal.planId, planoDoCasal.modules)}
+          tarifaDoCartaoPercentual={Number.parseFloat(process.env.MP_FEE_PERCENT || "4.99") || 4.99}
           mercadoPago={{ disponivel: conexaoComMercadoPagoEstaDisponivel(), conectadoDesde: conexao.conectado ? conexao.desde.toISOString() : null, resultado: mp ?? null }}
         />
         <RepassesRecebidos posicao={livro.posicao} payouts={livro.payouts} />

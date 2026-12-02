@@ -1,6 +1,6 @@
 "use client";
 // Primeiro jeito de receber: ligar a conta do casal no Mercado Pago. Os presentes caem direto nela.
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Plug } from "lucide-react";
 import { desconectarMercadoPagoDoCasal } from "@/actions/mercadopago-conta";
@@ -8,11 +8,15 @@ import { Botao } from "@/components/ui/button";
 import { Cartao, CabecalhoDoCartao, ConteudoDoCartao, DescricaoDoCartao, TituloDoCartao } from "@/components/ui/card";
 import { formatarDataBrasiliaCurtaComAno } from "@/lib/formatacao/data";
 import { estiloDoBotao } from "@/components/landing/styles";
+import type { PlanoDaTaxaDoPresente } from "@/lib/pagamento/gift-fee";
+import { ModalDosDescontos } from "./modal-dos-descontos";
 
 interface Propriedades {
   conectadoDesde: string | null;
   readOnly: boolean;
   resultado: string | null;
+  plano: PlanoDaTaxaDoPresente;
+  tarifaDoCartaoPercentual: number;
 }
 
 const AVISO_DO_RESULTADO: Record<string, string> = {
@@ -48,22 +52,24 @@ function Conectada({ desde, readOnly }: { desde: string; readOnly: boolean }) {
   );
 }
 
-function NaoConectada({ readOnly }: { readOnly: boolean }) {
+function NaoConectada({ readOnly, plano, tarifaDoCartaoPercentual }: { readOnly: boolean; plano: PlanoDaTaxaDoPresente; tarifaDoCartaoPercentual: number }) {
+  const [aviso, setAviso] = useState(false);
   return (
     <>
       <p>Vocês entram na conta do Mercado Pago e autorizam o Aceito a cobrar em nome de vocês. O Mercado Pago desconta a taxa dele e o Aceito, a taxa do plano; o resto é de vocês, no prazo do Mercado Pago.</p>
       {!readOnly ? (
         <div>
-          <a href="/api/mercadopago/conectar" className={estiloDoBotao.primary}>
+          <button type="button" onClick={() => setAviso(true)} className={estiloDoBotao.primary}>
             Conectar minha conta
-          </a>
+          </button>
         </div>
       ) : null}
+      <ModalDosDescontos aberto={aviso} aoFechar={() => setAviso(false)} plano={plano} tarifaDoCartaoPercentual={tarifaDoCartaoPercentual} aoConectar="/api/mercadopago/conectar" />
     </>
   );
 }
 
-export function ContaMercadoPago({ conectadoDesde, readOnly, resultado }: Propriedades) {
+export function ContaMercadoPago({ conectadoDesde, readOnly, resultado, plano, tarifaDoCartaoPercentual }: Propriedades) {
   return (
     <Cartao className="gap-3">
       <CabecalhoDoCartao>
@@ -79,7 +85,7 @@ export function ContaMercadoPago({ conectadoDesde, readOnly, resultado }: Propri
             {AVISO_DO_RESULTADO[resultado]}
           </p>
         ) : null}
-        {conectadoDesde ? <Conectada desde={conectadoDesde} readOnly={readOnly} /> : <NaoConectada readOnly={readOnly} />}
+        {conectadoDesde ? <Conectada desde={conectadoDesde} readOnly={readOnly} /> : <NaoConectada readOnly={readOnly} plano={plano} tarifaDoCartaoPercentual={tarifaDoCartaoPercentual} />}
       </ConteudoDoCartao>
     </Cartao>
   );

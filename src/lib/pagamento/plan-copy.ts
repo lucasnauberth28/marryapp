@@ -33,7 +33,7 @@ export const RESUMO_DO_CADASTRO: Record<ChaveDoPlano, string> = {
 
 /** Condições dos presentes, na ordem em que aparecem em /planos e na pergunta sobre presentes. */
 export const CONDICOES_DO_PRESENTE = {
-  fee: `Durante o teste grátis, e sem plano ativo, o Aceito cobra ${ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido. No Classic e no VIP, os presentes por Pix não têm taxa até ${ROTULO_DO_TETO_DO_PIX_SEM_TAXA} somados; acima disso, ${ROTULO_DA_TAXA_ACIMA_DO_TETO} (o custo do Pix). No cartão vale ${ROTULO_DA_TAXA_DO_PRESENTE}.`,
+  fee: `Durante o teste grátis, e sem plano ativo, o Aceito cobra ${ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido por Pix. No Classic e no VIP, o Aceito não cobra taxa nos presentes por Pix até ${ROTULO_DO_TETO_DO_PIX_SEM_TAXA} somados; acima disso, ${ROTULO_DA_TAXA_ACIMA_DO_TETO}. No cartão, quem presenteia paga a tarifa do cartão e o Aceito não cobra a mais. Se o casal conectar a conta do Mercado Pago, a tarifa do Mercado Pago no Pix (cerca de ${ROTULO_DA_TAXA_ACIMA_DO_TETO}) é descontada da conta dele; na chave Pix, o Aceito paga essa tarifa.`,
   pix: "No Pix, quem presenteia paga o valor do presente, sem acréscimo.",
   card: "No cartão, quem presenteia vê o valor com a tarifa do cartão antes de pagar e pode parcelar em até 12 vezes.",
 } as const;

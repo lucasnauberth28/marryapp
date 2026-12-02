@@ -6,6 +6,8 @@ import { opcaoDePlano, nomeCurtoDoPlano, type OpcaoDePlano } from "@/app/login/a
 import { FaixaDeFundadores } from "@/components/planos/preco-de-fundador";
 import { obterSituacaoDoTesteDoCasamento } from "@/lib/casamento/teste-do-casamento";
 import { obterPlanoDoCasamento } from "@/lib/casamento/wedding-plan";
+import { BotaoVerDescontos } from "@/app/(admin)/configuracoes/recebimento/componentes/botao-ver-descontos";
+import { planoDaTaxaDoPresentePara } from "@/lib/repasse/payout-balance";
 import type { SituacaoDoTeste } from "@/lib/pagamento/teste-gratis";
 import { AvisoDePixEmConferencia, CartoesDoPlano, FaixaDoTeste } from "./cartoes-do-plano";
 import { carregarDadosDoPlano } from "./dados-do-plano";
@@ -32,7 +34,7 @@ export async function CorpoDoPlano({ userId, weddingId }: { userId: string; wedd
     <>
       <FaixaDoTeste situacao={teste} />
       <FaixaDeFundadores fundadores={catalog.fundadores} className="self-start" />
-      <CartoesDoPlano nome={current ? nomeDoPlano(current) : "Teste grátis"} pago={current} giftCount={gifts._count._all} feeTotal={gifts._sum.fee ?? 0} />
+      <CartoesDoPlano nome={current ? nomeDoPlano(current) : "Teste grátis"} pago={current} giftCount={gifts._count._all} feeTotal={gifts._sum.fee ?? 0} descontos={<BotaoVerDescontos plano={planoDaTaxaDoPresentePara(plano.planId, plano.modules)} tarifaDoCartaoPercentual={Number.parseFloat(process.env.MP_FEE_PERCENT || "4.99") || 4.99} className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-on-ameixa px-4 text-[15px] font-semibold text-ameixa hover:opacity-90" />} />
       {awaitingReview ? <AvisoDePixEmConferencia amount={awaitingReview.amount} nomeDoPlano={nomeDoPlano(awaitingReview)} createdAt={awaitingReview.createdAt} /> : null}
       <section aria-labelledby="upgrade-titulo" className="flex flex-col gap-4">
         <h2 id="upgrade-titulo" className="text-xl font-semibold text-tinta">

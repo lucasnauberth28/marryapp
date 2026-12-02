@@ -15,7 +15,7 @@ const CHAVES_DOS_PLANOS: ChaveDoPlanoPago[] = ["classic", "vip"];
 
 const destaqueDoPlano = (key: ChaveDoPlanoPago, classic: string) =>
   ({
-    classic: <>Pix sem taxa até R$ 10 mil.</>,
+    classic: <>Sem taxa do Aceito no Pix até R$ 10 mil.</>,
     vip: <>Tudo do {classic}.</>,
   })[key];
 

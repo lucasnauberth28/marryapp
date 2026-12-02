@@ -16,13 +16,21 @@ export const secoesDeResponsabilidades: SecaoLegal[] = [
           </li>
           <li>Os pagamentos são processados pelo Mercado Pago. O Aceito não armazena dados completos de cartão.</li>
           <li>
-            Presentes em dinheiro pagos por convidados passam pelo Aceito (o pagamento é processado pelo Mercado Pago). Quando o plano do
-            casal prevê, o Aceito retém uma taxa de cada presente ({ROTULO_DA_TAXA_DO_PRESENTE} no plano Básico; nos planos Classic e VIP, Pix sem taxa até R$ 10 mil e 0,99% acima disso), conforme informado na página de planos.
+            Presentes em dinheiro pagos por convidados são processados pelo Mercado Pago e chegam ao casal de um de dois jeitos, à escolha dele.
+            Se o casal conectar a própria conta do Mercado Pago, o pagamento é cobrado diretamente nessa conta, o Mercado Pago desconta a tarifa
+            dele da conta do casal e a taxa do Aceito é separada na hora. Se o casal informar uma chave Pix, o pagamento passa pelo Aceito e o
+            valor que sobra é enviado à chave.
           </li>
           <li>
-            O valor que sobra é repassado ao destino que o casal cadastrar em Configurações (chave Pix ou conta bancária em nome de uma
-            pessoa ou empresa do casal). O repasse é liberado pela equipe do Aceito; o prazo e a forma serão informados antes de o recurso
-            ser ativado, e o Aceito não promete repasse automático ou em prazo fixo enquanto isso não for informado.
+            Taxa do Aceito sobre cada presente: no teste grátis e sem plano ativo, {ROTULO_DA_TAXA_DO_PRESENTE} nos presentes por Pix; nos planos
+            Classic e VIP, nenhuma taxa nos presentes por Pix até R$ 10 mil somados e 0,99% acima disso. No cartão, quem presenteia paga a tarifa
+            do cartão e o Aceito não cobra a mais. Os valores ficam na página de planos.
+          </li>
+          <li>
+            Na chave Pix, o Aceito envia o valor líquido 1 dia útil depois da data em que o Mercado Pago libera o pagamento (o Pix é liberado na
+            hora; o cartão, na data que o Mercado Pago informa). Dias úteis são de segunda a sexta, sem contar feriados. O envio pode ser feito
+            pela equipe do Aceito e o casal é responsável por manter a chave correta e de sua titularidade. Na conta conectada, o prazo é o do
+            próprio Mercado Pago.
           </li>
           <li>
             Os dados de recebimento ficam guardados criptografados e são usados só para fazer o repasse. Trocar ou remover esses dados exige

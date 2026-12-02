@@ -14,7 +14,13 @@ test("o casal conecta o Mercado Pago e o Pix do presente sai na conta dele, com 
   await page.goto("/configuracoes/recebimento");
   await page.getByRole("button", { name: "Agora não" }).click({ timeout: 5000 }).catch(() => {});
   await expect(page.getByText("Conectar a conta do Mercado Pago")).toBeVisible();
-  await page.getByRole("link", { name: "Conectar minha conta" }).click();
+  // Antes de conectar: o aviso mostra o que muda (teste grátis: 3,99% do Aceito; na conta do Mercado Pago soma 0,99% de tarifa)
+  await page.getByRole("button", { name: "Conectar minha conta" }).click();
+  const aviso = page.getByRole("dialog", { name: "Antes de conectar a conta" });
+  await expect(aviso.getByRole("region", { name: "Chave Pix" })).toContainText("R$ 96,01");
+  await expect(aviso.getByRole("region", { name: "Conta do Mercado Pago" })).toContainText("R$ 95,02");
+  await expect(aviso.getByRole("status")).toContainText("R$ 0,99 a menos");
+  await aviso.getByRole("link", { name: "Continuar para o Mercado Pago" }).click();
   await page.waitForURL(/mp=ok/);
   await expect(page.getByText("Conta conectada", { exact: false }).first()).toBeVisible();
 
@@ -61,7 +67,15 @@ test("o casal conecta o Mercado Pago e o Pix do presente sai na conta dele, com 
   await expect(page.getByText("Presente Conta do Casal").first()).toBeVisible();
   await page.goto("/configuracoes/recebimento");
   await page.getByRole("button", { name: "Desconectar" }).click();
-  await expect(page.getByRole("link", { name: "Conectar minha conta" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Conectar minha conta" })).toBeVisible();
+
+  // O comparativo explica o que cada jeito desconta, e o cartão deixa o mesmo valor nos dois
+  await page.getByRole("button", { name: "Ver quanto vocês recebem" }).click();
+  const modal = page.getByRole("dialog", { name: "O que fica para vocês em cada presente" });
+  await expect(modal.getByRole("region", { name: "Conta do Mercado Pago" })).toContainText("Descontada da conta de vocês");
+  await modal.getByRole("button", { name: "Cartão" }).click();
+  await expect(modal.getByRole("region", { name: "Chave Pix" })).toContainText("R$ 100,00");
+  await expect(modal.getByRole("region", { name: "Conta do Mercado Pago" })).toContainText("Paga por quem presenteia");
 });
 
 test("a volta do Mercado Pago com state de outro casal é recusada", async ({ page }) => {

@@ -2,8 +2,8 @@ import { ROTULO_DA_TAXA_ACIMA_DO_TETO, ROTULO_DA_TAXA_DO_PRESENTE, ROTULO_DO_TET
 
 /** Em que a taxa se aplica no plano, em uma frase. */
 export function notaDaTaxa(plan: PlanoDaTaxaDoPresente): string {
-  if (plan === "basic") return `${ROTULO_DA_TAXA_DO_PRESENTE} por presente no plano Básico`;
-  return `Pix sem taxa até ${ROTULO_DO_TETO_DO_PIX_SEM_TAXA} no plano ${plan === "vip" ? "VIP" : "Classic"} (acima, ${ROTULO_DA_TAXA_ACIMA_DO_TETO}); cartão ${ROTULO_DA_TAXA_DO_PRESENTE}`;
+  if (plan === "basic") return `${ROTULO_DA_TAXA_DO_PRESENTE} por presente por Pix, no teste grátis`;
+  return `Sem taxa do Aceito no Pix até ${ROTULO_DO_TETO_DO_PIX_SEM_TAXA} no plano ${plan === "vip" ? "VIP" : "Classic"} (acima, ${ROTULO_DA_TAXA_ACIMA_DO_TETO}); no cartão, quem presenteia paga a tarifa`;
 }
 
 /** Linhas do extrato (a mesma conta para o extrato de verdade e para o exemplo). */

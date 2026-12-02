@@ -88,7 +88,6 @@ interface EntradaDoCartao {
 export async function criarCartaoNaContaDoCasal(e: EntradaDoCartao): Promise<PagamentoDoCasal | null | "sem_conexao"> {
   const credenciais = await obterCredenciaisDoCasal(e.weddingId);
   if (!credenciais) return "sem_conexao";
-  const taxaDoAceito = await taxaDoAceitoNoPresente(e.weddingId, e.giftCents, "CREDIT_CARD");
   const pagamento = await criarPagamentoNaContaDoCasal(
     credenciais.accessToken,
     {
@@ -99,13 +98,12 @@ export async function criarCartaoNaContaDoCasal(e: EntradaDoCartao): Promise<Pag
       payment_method_id: e.paymentMethodId,
       payer: e.payer,
       external_reference: e.transactionId,
-      application_fee: taxaDoAceito / 100,
       notification_url: `${(process.env.NEXT_PUBLIC_BASE_URL ?? "").replace(/\/+$/, "")}/api/webhooks/mercadopago`,
     },
     e.transactionId,
   );
   if (!pagamento) return null;
-  // Tarifa do cartão (paga pelo convidado) mais a taxa do Aceito: o casal fica com o presente menos a taxa do Aceito
-  await marcarComoPagoNaContaDoCasal(e.transactionId, pagamento, { amountCents: e.finalCents, feeCents: e.finalCents - e.giftCents + taxaDoAceito });
+  // No cartão o convidado paga a tarifa (é o que o Mercado Pago desconta) e o Aceito não cobra taxa a mais: o casal fica com o presente inteiro, como na chave Pix
+  await marcarComoPagoNaContaDoCasal(e.transactionId, pagamento, { amountCents: e.finalCents, feeCents: e.finalCents - e.giftCents });
   return pagamento;
 }

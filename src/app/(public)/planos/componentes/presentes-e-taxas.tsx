@@ -28,8 +28,8 @@ export function SecaoDeTaxasDosPresentes({ catalog }: { catalog: Awaited<ReturnT
           <p className="text-base leading-6 text-tinta-suave">Os convidados presenteiam por Pix ou cartão. A forma de pagamento e o plano definem o que cada lado paga.</p>
         </div>
         <dl className="divide-y divide-linha border-y border-linha text-base leading-6">
-          <LinhaDeCondicao rotulo="Teste grátis e sem plano ativo">{ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido, em presentes pagos por Pix ou cartão.</LinhaDeCondicao>
-          <LinhaDeCondicao rotulo={`${rotuloDoPlano(catalog.plans.classic.name)} e ${rotuloDoPlano(catalog.plans.vip.name)}`}>Pix sem taxa até {ROTULO_DO_TETO_DO_PIX_SEM_TAXA} somados; acima disso, {ROTULO_DA_TAXA_ACIMA_DO_TETO}, só o custo do Pix. No cartão, {ROTULO_DA_TAXA_DO_PRESENTE}.</LinhaDeCondicao>
+          <LinhaDeCondicao rotulo="Teste grátis e sem plano ativo">{ROTULO_DA_TAXA_DO_PRESENTE} por presente recebido por Pix. No cartão, quem presenteia paga a tarifa do cartão.</LinhaDeCondicao>
+          <LinhaDeCondicao rotulo={`${rotuloDoPlano(catalog.plans.classic.name)} e ${rotuloDoPlano(catalog.plans.vip.name)}`}>Sem taxa do Aceito no Pix até {ROTULO_DO_TETO_DO_PIX_SEM_TAXA} somados; acima disso, {ROTULO_DA_TAXA_ACIMA_DO_TETO}, só o custo do Pix. No cartão, o Aceito não cobra a mais: quem presenteia paga a tarifa do cartão.</LinhaDeCondicao>
           <LinhaDeCondicao rotulo="Pix">{CONDICOES_DO_PRESENTE.pix}</LinhaDeCondicao>
           <LinhaDeCondicao rotulo="Cartão">{CONDICOES_DO_PRESENTE.card}</LinhaDeCondicao>
           <LinhaDeCondicao rotulo="Recebimento">
